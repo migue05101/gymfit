@@ -865,6 +865,7 @@ function vRutina(){
  +dayChips(plan)+'<p class="mu" style="text-align:center;font-weight:700">'+d.dow+' · '+esc(d.title)+' · '+d.min+' min · '+nf(d.kcal)+' kcal</p>'
  +['w','f','c','s'].map(k=>'<a class="blk" href="#'+BLK[k].r+'" style="--c:'+BLK[k].c+'"><span class="sq">'+ic(BLK[k].ic,28)+'</span><span class="t"><b>'+BLK[k].n+'</b><small>'+sub[k]+'</small></span>'+ic('chev')+'</a>').join('')
  +startBtn(d)
+ +'<a class="blk" href="#nutricion" data-goplan="1" style="--c:#27B65D"><span class="sq">'+ic('apple',28)+'</span><span class="t"><b>Plan de alimentación</b><small>Qué comer hoy para '+GOALS[c.goal].n.toLowerCase()+'</small></span>'+ic('chev')+'</a>'
  +'<section class="card tip">'+ic('bulb',34)+'<div><h3>Consejo del día</h3><p class="mu">'+TIPS[new Date().getDay()]+'</p></div></section>';
 }
 function vBloque(k){
@@ -1118,6 +1119,34 @@ function showNotices(){
  $('#ov').classList.add('open');
 }
 
+/* ----- Plan de alimentación ----- */
+const FX={h:['Huevo',78,6],ar:['Arepa de maíz mediana',150,3],pi:['Tajada de pan integral',70,3],qs:['Queso campesino (30 g)',80,5],av:['Avena en hojuelas (½ taza)',150,5],ld:['Vaso de leche descremada',90,8],yg:['Vaso de yogur griego sin azúcar',100,15],bn:['Banano',105,1],pp:['Taza de papaya',60,1],mz:['Manzana',95,0],fr:['Taza de fresas',50,1],mg:['Taza de mango',100,1],po:['Pechuga de pollo a la plancha (100 g)',165,31],cr:['Carne de res magra (100 g)',200,28],pe:['Pescado a la plancha (100 g)',130,24],at:['Lata de atún en agua',120,26],az:['Arroz blanco (½ taza)',100,2],ai:['Arroz integral (½ taza)',108,2.5],pa:['Papa mediana cocida',160,4],pm:['Plátano maduro asado (½)',110,1],fj:['Fríjoles (½ taza)',115,7],le:['Lentejas (½ taza)',115,9],ga:['Garbanzos (½ taza)',135,7],en:['Plato de ensalada fresca',30,1],vs:['Taza de verduras salteadas',110,3],ag:['Aguacate (¼)',80,1],ao:['Cucharadita de aceite de oliva',40,0],mn:['Puñado de maní (30 g)',170,7],al:['Almendras (15 g)',85,3],ps:['Taza de pasta cocida',220,8],yu:['Yuca cocida (100 g)',160,1],bp:['Batido de proteína',120,24],sv:['Plato de sopa de verduras',120,4],gr:['Granola (¼ taza)',110,3],mm:['Cucharada de mantequilla de maní',95,4],mc:['Mazorca',100,3],cu:['Cuajada (50 g)',90,9]};
+const MENU={
+ ligero:{t:'Mucha proteína y verduras, harinas medidas',d:[['2h,1ar,1qs,1pp','1.5po,1az,1fj,1en,1ag','1.5pe,1pa,1vs'],['1av,1ld,1bn,1h','1.5cr,1ai,1le,1en','1at,2pi,1en,1ag'],['1yg,1gr,1fr,1h','1.5pe,1pm,1az,1en,1ao','1.5po,1vs,1mc'],['2h,2pi,1ag,1pp','1.5po,1pa,1ga,1en','1sv,1po,1ar'],['1ar,1cu,1h,1mg','1.5cr,1az,1fj,1en','1.5pe,1yu,1vs'],['1av,1yg,1fr,1al','1at,1ps,1vs,1ao','1.5po,1pa,1en,1ag'],['2h,1ar,1qs,1bn','1.5pe,1ai,1le,1en,1ag','1sv,1cr,1pi']],s:['1yg,1fr','1mz,1al','1cu,1pp','1bp']},
+ fuerte:{t:'Más comida en total: proteína en cada plato y harinas para entrenar fuerte',d:[['3h,2ar,1qs,1bn,1ld','2po,2az,1fj,1pm,1en','2cr,2pa,1vs'],['2av,1ld,1bn,1mm,2h','2cr,2az,1le,1ag,1en','2pe,1ps,1vs,1ao'],['3h,2pi,1ag,1yg,1mg','2po,1ps,1ga,1en,1ao','1at,2ar,1qs,1en'],['1av,1yg,1gr,1bn,2h','2pe,2az,1fj,1pm,1en','2po,2pa,1vs'],['3h,2ar,1cu,1pp,1ld','2cr,2ai,1le,1yu,1en','2po,1ps,1en,1ao'],['2av,1ld,1mm,1bn,1h','2po,2az,1ga,1ag,1en','2pe,2pa,1vs'],['3h,2pi,1qs,1mg,1yg','2cr,2az,1fj,1pm,1en','1sv,2po,2ar']],s:['1bp,1bn','1yg,1gr','2pi,1mm,1ld','1mn,1mz']},
+ energia:{t:'Plato equilibrado, con harinas suficientes para aguantar el esfuerzo',d:[['1av,1ld,1bn,1h','1.5po,2az,1fj,1en','1pe,1ps,1vs'],['2h,2ar,1pp','1.5cr,1az,1le,1pm,1en','1sv,1po,2pi'],['1yg,1gr,1bn,1fr','1.5pe,2az,1ga,1en,1ag','1.5po,1pa,1mc,1en'],['2h,2pi,1ag,1mg','1.5po,1ps,1vs,1ao','1at,1ar,1en,1ag'],['1av,1ld,1mm,1bn','1.5cr,2az,1fj,1en','1.5pe,1yu,1vs'],['2h,1ar,1qs,1pp','1.5po,1az,1le,1pm,1en','1sv,1cr,1pa'],['1yg,1gr,1mg,1h','1.5pe,2ai,1ga,1en','1.5po,1ps,1en']],s:['1bn,1mn','1yg,1fr','1mz,1mm,1pi','1mc,1qs']}};
+const GFAM={perder:'ligero',definir:'ligero',musculo:'fuerte',fuerza:'fuerte',resistencia:'energia',salud:'energia'};
+let ntab='hoy',pday=-1;
+function mealPlan(c,di){
+ const M=MENU[GFAM[c.goal]],day=M.d[di],fixed={en:1,vs:1,sv:1},sum=(a,i)=>a.reduce((s,x)=>s+x.q*FX[x.id][i],0);
+ const meals=[['Desayuno',day[0]],['Media mañana',M.s[di%M.s.length]],['Almuerzo',day[1]],['Merienda',M.s[(di+2)%M.s.length]],['Cena',day[2]]].map(m=>({n:m[0],it:m[1].split(',').map(s=>({q:parseFloat(s),id:s.replace(/^[\d.]+/,'')}))}));
+ const f=c.target/meals.reduce((s,m)=>s+sum(m.it,1),0);
+ meals.forEach(m=>{m.it.forEach(x=>{if(!fixed[x.id])x.q=Math.max(.5,Math.round(x.q*f*2)/2);});m.k=Math.round(sum(m.it,1));m.p=Math.round(sum(m.it,2));});
+ return {meals,k:meals.reduce((s,m)=>s+m.k,0),p:meals.reduce((s,m)=>s+m.p,0),t:M.t};
+}
+const qf=q=>q%1?(Math.floor(q)||'')+'½':String(q);
+const npills=()=>'<nav class="pills">'+[['hoy','Mi día'],['plan','Plan de alimentación']].map(x=>'<button type="button" data-ntab="'+x[0]+'" aria-pressed="'+(ntab===x[0])+'">'+x[1]+'</button>').join('')+'</nav>';
+function vPlanAlim(){
+ const p=P(),c=calc(p);if(pday<0)pday=(new Date().getDay()+6)%7;
+ const pl=mealPlan(c,pday),col=['#E9A80C','#27B65D','#F0484B','#27B65D','#2E8BF0'],icn=['bulb','apple','flame','apple','clock'];
+ $('#view').innerHTML=hdr('Nutrición','inicio')+npills()
+ +'<section class="card"><h3>Plan para '+GOALS[c.goal].n.toLowerCase()+'</h3><p class="mu">'+pl.t+'. Las cantidades están ajustadas a tu meta de '+nf(c.target)+' kcal y '+c.prot[0]+' g o más de proteína al día.</p></section>'
+ +'<div class="chips" role="group" aria-label="Día de la semana">'+[1,2,3,4,5,6,7].map(d=>'<button type="button" data-pday="'+(d-1)+'" aria-pressed="'+(d-1===pday)+'" style="flex:1 0 46px"><b>'+WDN[d].slice(0,3)+'</b></button>').join('')+'</div>'
+ +'<div class="g2"><div class="tile"><span class="ye">'+ic('flame',24)+'</span><b>'+nf(pl.k)+'</b><span>kcal del día</span></div><div class="tile"><span class="gr">'+ic('dumb',24)+'</span><b>'+pl.p+' g</b><span>de proteína</span></div></div>'
+ +pl.meals.map((m,i)=>'<section class="card"><div class="mrow"><span class="sq" style="--c:'+col[i]+'">'+ic(icn[i],24)+'</span><div><b>'+m.n+'</b><small class="mu">'+nf(m.k)+' kcal · '+m.p+' g de proteína</small></div><button type="button" class="btn gh sm" data-addmeal="'+i+'">Anotar</button></div><ul class="rules" style="list-style:none;padding:0">'+m.it.map(x=>'<li><b class="ye">'+qf(x.q)+' ×</b> '+FX[x.id][0]+'</li>').join('')+'</ul></section>').join('')
+ +'<section class="card"><h3>Cómo usarlo</h3><ul class="rules"><li>«Anotar» suma esa comida a tu conteo de calorías de hoy.</li><li>Cocina a la plancha, al horno o al vapor; lo frito sube mucho las calorías.</li><li>Puedes cambiar un alimento por otro parecido: pollo por pescado, arroz por papa, una fruta por otra.</li><li>Toma agua durante el día y deja las bebidas con azúcar para ocasiones.</li><li>Reparte la proteína en todas las comidas en vez de dejarla para la noche.</li></ul><p class="mu" style="font-size:13px">Es una guía general con cantidades aproximadas. Si tienes diabetes, problemas renales u otra condición, o estás en embarazo, pide el plan a un nutricionista.</p></section>';
+}
+
 /* ----- Nutrición ----- */
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function drawFoods(){
@@ -1125,8 +1154,9 @@ function drawFoods(){
  $('#fres').innerHTML=(show.length?show.map(([f,i])=>'<button type="button" class="frow" data-food="'+i+'"><span><b>'+esc(f[0])+'</b><small>'+f[2]+'</small></span><span class="k">'+f[1]+' kcal</span>'+ic('plus',20)+'</button>').join(''):'<p class="empty" style="padding:12px">No está en la lista. Agrégalo abajo con sus calorías.</p>')+(hit.length>60?'<p class="empty" style="padding:12px">Hay '+(hit.length-60)+' más. Escribe para afinar la búsqueda.</p>':'');
 }
 function vNutricion(){
+ if(ntab==='plan'){vPlanAlim();return;}
  const p=P(),c=calc(p),t=today(),its=p.food[t]||[],eaten=its.reduce((s,x)=>s+x.k,0),burn=p.done.filter(x=>x.d===t).reduce((s,x)=>s+x.k,0),left=c.target-eaten;
- $('#view').innerHTML=hdr('Nutrición','inicio')
+ $('#view').innerHTML=hdr('Nutrición','inicio')+npills()
  +'<div class="g2"><div class="tile"><span class="gr">'+ic('target',24)+'</span><b>'+nf(c.target)+'</b><span>meta del día</span></div><div class="tile"><span class="ye">'+ic('apple',24)+'</span><b>'+nf(eaten)+'</b><span>consumidas</span></div><div class="tile"><b class="'+(left<0?'':'gr')+'" style="'+(left<0?'color:#FF8A8C':'')+'">'+nf(Math.abs(left))+'</b><span>'+(left>=0?'te quedan':'de más')+'</span></div><div class="tile"><b>'+nf(burn)+'</b><span>quemadas entrenando hoy</span></div></div>'
  +'<div class="pbar'+(left<0?' over':'')+'" role="img" aria-label="'+Math.round(eaten/c.target*100)+' % de la meta"><i style="width:'+Math.min(100,eaten/c.target*100)+'%"></i></div>'
  +'<section class="card"><h3>Agregar comida</h3><div class="inline"><label class="f" for="fd_x" style="flex:1 1 100%">Buscar entre '+FOODS.length+' alimentos<input id="fd_x" type="search" placeholder="papaya, ajiaco, arepa…" value="'+esc(fq)+'"></label><label class="f" for="fd_c" style="flex:2 1 150px">Grupo<select id="fd_c"><option value="">Todos</option>'+FCATS.map(x=>'<option'+(x===fcat?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="f" for="fd_q" style="flex:1 1 80px">Porciones<input id="fd_q" type="number" inputmode="decimal" step="any" min="0.25" value="1"></label></div><div id="fres" class="foodlist"></div>'
@@ -1197,6 +1227,10 @@ $('#view').addEventListener('submit',e=>{
 $('#view').addEventListener('click',e=>{
  const p=P(),q=s=>e.target.closest(s);let el;
  if(el=q('[data-ex]')){openEx(el.dataset.ex,el.dataset.key);return;}
+ if(el=q('[data-goplan]')){ntab='plan';pday=-1;return;}
+ if(el=q('[data-ntab]')){ntab=el.dataset.ntab;rerender();window.scrollTo(0,0);return;}
+ if(el=q('[data-pday]')){pday=+el.dataset.pday;rerender();return;}
+ if(el=q('[data-addmeal]')){const c=calc(p),m=mealPlan(c,pday).meals[+el.dataset.addmeal],t=today();(p.food[t]=p.food[t]||[]).push({n:m.n+' del plan',k:m.k});save();el.textContent='Anotado';el.disabled=true;return;}
  if(el=q('[data-goal]')){p.goal=el.dataset.goal;p.example=false;p.swaps={};save();location.hash='rutina';return;}
  if(el=q('[data-day]')){if(mine())return;dayIdx=+el.dataset.day;if(location.hash==='#rutina')rerender();else location.hash='rutina';return;}
  if(el=q('[data-filter]')){filter=el.dataset.filter;rerender();return;}
