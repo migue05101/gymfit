@@ -12,7 +12,7 @@ Es un sitio estático: no necesita compilarse ni instalar nada. Netlify publica 
 | `personaje.json` | El personaje 3D con su esqueleto |
 | `manifest.webmanifest` | Datos para instalarla en el celular (nombre, ícono, colores) |
 | `sw.js` | Permite abrirla sin internet después de la primera visita |
-| `icon-192.png`, `icon-512.png` | Íconos de la aplicación |
+| `icon-180.png`, `icon-192.png`, `icon-512.png` | Íconos de la aplicación |
 | `netlify.toml` | Le indica a Netlify qué carpeta publicar |
 
 ## Datos
