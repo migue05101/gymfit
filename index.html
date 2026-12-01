@@ -239,6 +239,7 @@ const POSES={
  fraise:{a:m(S,{el:[51,33],ha:[53,48]}),b:{el:[60,25],ha:[74,20]}},
  kick:{a:m(ROWT,{el:[48,44],ha:[56,58]}),b:{el:[48,44],ha:[33,42]}},
  ohtri:{a:m(S,{el:[53,4],ha:[45,14]}),b:{el:[52,3],ha:[52,-12]}},
+ skull:{hw:7,ew:8,a:{hd:[22,64],sh:[31,66],hp:[59,66],kn:[80,70],ft:[82,90],el:[29,50],ha:[28,34]},b:{el:[28,50],ha:[15,55]},gear:[[16,70,64,70],[24,70,24,92],[58,70,58,92]]},
  curl:{a:m(S,{el:[50,33],ha:[52,48]}),b:{el:[51,33],ha:[58,20]}},
  pushdown:{cab:[63,-16],a:m(S,{hd:[51,9],el:[51,33],ha:[62,30]}),b:{el:[51,33],ha:[53,48]}},
  raise:{front:true,a:F,b:{el:[64,21],ha:[79,19],el2:[36,21],ha2:[21,19]}},
@@ -319,7 +320,7 @@ E('curl','Curl de bíceps','f','biceps','Bíceps y antebrazo','curl','db',0,{rm:
  s:['De pie, con los codos pegados al cuerpo y las palmas al frente.','Flexiona los codos y sube el peso hasta los hombros.','Baja despacio hasta estirar por completo.'],e:'Mover los codos hacia adelante o balancear el tronco.'});
 E('curl_martillo','Curl martillo','f','biceps','Bíceps, braquial y antebrazo','curl','db',0,{mat:'Mancuernas',
  s:['De pie, con las mancuernas a los lados y las palmas mirándose.','Sube el peso sin girar la muñeca, con los codos pegados al cuerpo.','Baja despacio hasta estirar los brazos.'],e:'Balancear el tronco para subir el peso.'});
-E('press_frances','Press francés','f','triceps','Tríceps','bench','bar',0,{lvl:2,mat:'Banco y barra Z o mancuernas',
+E('press_frances','Press francés','f','triceps','Tríceps','skull','bar',0,{lvl:2,mat:'Banco y barra Z o mancuernas',
  s:['Acostado en el banco, sube la barra con los brazos estirados sobre el pecho.','Dobla solo los codos y baja la barra hacia la frente.','Extiende los codos sin mover los hombros.'],e:'Abrir los codos hacia los lados.'});
 E('triceps','Extensión de tríceps en polea','f','triceps','Tríceps','pushdown','cable',0,{mat:'Polea alta',
  s:['De pie frente a la polea, con los codos pegados a las costillas.','Empuja la barra hacia abajo hasta estirar los brazos.','Sube con control hasta que los antebrazos pasen la horizontal.'],e:'Separar los codos del cuerpo y empujar con los hombros.'});
@@ -1149,7 +1150,7 @@ function renderEx(){
 
 /* ----- Cronómetro ----- */
 function startSession(){
- const {d}=ctx(),mk=(x,k,sets,met,rest)=>({id:x.ex.id,cat:k,sets,met,rest,rx:rx(x,k),laps:[],kgs:[],reps:[],sug:x.kg||0,rsug:k==='f'&&!x.ex.timed?x.rt||parseInt(x.reps,10)||0:0,pm:k==='f'?progTxt(x):'',t:0,es:0});
+ const {d}=ctx(),mk=(x,k,sets,met,rest)=>({id:x.ex.id,key:x.key,cat:k,sets,met,rest,rx:rx(x,k),laps:[],kgs:[],reps:[],sug:x.kg||0,rsug:k==='f'&&!x.ex.timed?x.rt||parseInt(x.reps,10)||0:0,pm:k==='f'?progTxt(x):'',t:0,es:0});
  const W=d.cardio.wod,wit=W?Object.assign(mk(d.cardio,'c',1,d.cardio.met,0),{rx:W.fl+' · '+W.min+' min',rd:0,wod:{n:W.n,fmt:W.fmt,fl:W.fl,min:W.min,rounds:W.rounds,desc:W.desc,list:W.list.map(x=>({id:x.ex.id,wr:x.wr}))}}):null;
  const its=d.warm.map(x=>mk(x,'w',1,x.ex.met,0)).concat(d.strength.map(x=>mk(x,'f',x.sets,x.met,x.rest)),[wit||mk(d.cardio,'c',1,d.cardio.met,0)],d.stretch.map(x=>mk(x,'s',1,2.3,0)));
  st.session={pid:st.cur,day:dayIdx,title:d.title,start:Date.now(),items:its,idx:0,mode:'prep',mark:Date.now(),paused:0};save();
@@ -1224,6 +1225,7 @@ function vEntreno(){
  +'<p class="tot">Tiempo total <b id="t_tot">0:00</b></p>'
  +setCard(S,it,n)
  +'<button type="button" class="btn '+(work?'stop':'go')+'" data-act="'+(work?'lap':'go')+'">'+ic(work?'check':'play',20)+btn+'</button>'
+ +(it.key?'<button type="button" class="btn gh" data-act="swapnow">'+ic('swap',18)+'Cambiar este ejercicio por uno parecido</button>':'')
  +(nx?'<h3>Siguiente ejercicio:</h3><button type="button" class="exc" data-ex="'+nx.id+'">'+th(EX[nx.id])+'<span class="t"><b>'+esc(EX[nx.id].n)+'</b><small>'+nx.rx+'</small></span></button>':'<h3>Este es el último ejercicio</h3>')
  +'<div class="segh"><span>Ejercicios del bloque</span><span>'+(bi+1)+' de '+blk.length+'</span></div><div class="segs">'+blk.map((x,i)=>'<i class="'+(i<bi?'dn':i===bi?'on':'')+'"></i>').join('')+'</div>'
  +'<button type="button" class="btn pur" data-act="skip">'+(nx?'Siguiente ejercicio':'Terminar entrenamiento')+ic('next',20)+'</button>';
@@ -1410,14 +1412,14 @@ window.addEventListener('hashchange',()=>{if($('#ov').classList.contains('open')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv();});
 $('#ov').addEventListener('click',e=>{
  const p=P(),q=s=>e.target.closest(s);let el;
- if(el=q('[data-pick]')){if(el.dataset.pick)p.swaps[exS.key]=el.dataset.pick;else delete p.swaps[exS.key];save();const f=findItem(ctx().d,exS.key);exS.id=f?f.x.ex.id:exS.id;exS.choose=false;route();renderEx();$('#ov').scrollTop=0;return;}
+ if(el=q('[data-pick]')){if(el.dataset.pick)p.swaps[exS.key]=el.dataset.pick;else delete p.swaps[exS.key];save();const f=findItem(ctx().d,exS.key);if(exS.sess&&mine()){const S=st.session,it=S.items[S.idx];if(f){const x=f.x,k=f.k;Object.assign(it,{id:x.ex.id,rx:rx(x,k),sug:x.kg||0,rsug:k==='f'&&!x.ex.timed?x.rt||parseInt(x.reps,10)||0:0,pm:k==='f'?progTxt(x):'',laps:[],kgs:[],reps:[],draft:null,draftR:null});if(k==='c')it.met=x.met;S.mode='prep';S.mark=Date.now();}save();closeOv();vEntreno();return;}exS.id=f?f.x.ex.id:exS.id;exS.choose=false;route();renderEx();$('#ov').scrollTop=0;return;}
  if(el=q('[data-tab]')){exS.tab=el.dataset.tab;renderEx();return;}
  if(el=q('[data-ov]')){const a=el.dataset.ov;
   if(a==='close'){closeOv();return;}
   if(a==='fav'){if(p.fav[exS.id])delete p.fav[exS.id];else p.fav[exS.id]=1;save();renderEx();route();return;}
   if(a==='anim'){exS.anim=!exS.anim;renderEx();return;}
   if(a==='choose'){exS.choose=true;renderEx();$('#ov').scrollTop=0;return;}
-  if(a==='nochoose'){exS.choose=false;renderEx();return;}
+  if(a==='nochoose'){if(exS.sess){closeOv();return;}exS.choose=false;renderEx();return;}
   if(a==='done'){const t=today(),ck=p.checks[t]=p.checks[t]||{};if(ck[exS.id])delete ck[exS.id];else ck[exS.id]=1;save();renderEx();route();return;}
  }
 });
@@ -1468,6 +1470,7 @@ $('#view').addEventListener('click',e=>{
   if(a==='badges'){allBadges=!allBadges;rerender();return;}
   if(a==='addp'){st.seq=(st.seq||1)+1;const id='p'+st.seq+'_'+Date.now().toString(36);st.people[id]=newPerson('Persona '+(Object.keys(st.people).length+1));st.cur=id;dayIdx=-1;save();route();return;}
   if(a==='delp'){try{localStorage.removeItem(PK(st.cur));}catch(er){}if(mine())st.session=null;delete st.people[st.cur];st.cur=Object.keys(st.people)[0];dayIdx=-1;save();route();return;}
+  if(a==='swapnow'){const S=st.session,it=S&&S.items[S.idx];if(!it||!it.key)return;if(S.paused)sessAct('pause');exS={id:it.id,key:it.key,tab:'como',anim:true,choose:true,sess:true};$('#ov').classList.add('open');$('#ov').scrollTop=0;renderEx();return;}
   if(a==='soft'){p.deload=wk0();save();rerender();return;}
   if(a==='unsoft'||a==='nosoft'){if(a==='unsoft')p.deload='';p.softNo=wk0();save();rerender();return;}
   if(['go','lap','skip','end','drop','pause','round'].includes(a)){sessAct(a);return;}
