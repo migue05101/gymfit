@@ -264,11 +264,13 @@ const POSES={
  burpee:{prone:1,a:{hd:[22,55],sh:[30,60],hp:[57,72],kn:[72,80],ft:[87,88],el:[30,75],ha:[30,90]},b:{hd:[30,50],sh:[37,58],hp:[58,68],kn:[47,74],ft:[60,90],el:[36,74],ha:[36,90]}},
  mclimb:{prone:1,a:{hd:[22,55],sh:[30,60],hp:[56,69],kn:[72,80],ft:[87,88],kn2:[42,76],ft2:[54,88],el:[30,75],ha:[30,90]},b:{kn:[42,76],ft:[54,88],kn2:[72,80],ft2:[87,88]}},
  boxjump:{kw:9,fw:8,a:{hd:[45,35],sh:[41,43],hp:[27,66],kn:[49,69],ft:[38,90],el:[36,55],ha:[26,62]},b:{hd:[70,-5],sh:[70,4],hp:[70,32],kn:[70,54],ft:[70,76],el:[72,19],ha:[74,33]},gear:[[58,76,84,76],[58,76,58,90],[84,76,84,90]]},
- fold:{a:S,b:{hd:[60,78],sh:[58,70],hp:[46,46],kn:[48,68],el:[58,80],ha:[56,88]}},
+ fold:{a:S,b:{hd:[67,70],sh:[62,62],hp:[44,47],kn:[47,68],el:[61,74],ha:[57,85]}},
  quad:{a:m(S,{kn2:[50,68],ft2:[50,90]}),b:{kn2:[52,68],ft2:[36,56],el:[44,34],ha:[38,52]}},
- chestopen:{front:true,a:F,b:{el:[66,22],ha:[80,14],el2:[34,22],ha2:[20,14]}},
- crossarm:{front:true,a:F,b:{el:[44,25],ha:[32,24],el2:[40,34],ha2:[42,22]}},
- tri:{front:true,a:F,b:{el:[57,4],ha:[50,14],el2:[44,2],ha2:[56,4]}},
+ chestopen:{front:true,a:F,b:{el:[66,22,-3],ha:[80,15,-9],el2:[34,22,-3],ha2:[20,15,-9]}},
+ crossarm:{front:true,a:F,b:{el:[45,23,9],ha:[32,23,8],el2:[37,34,10],ha2:[43,21,14]}},
+ tri:{front:true,a:F,b:{el:[56,1,-2],ha:[49,13,-8],el2:[40,3,1],ha2:[54,-1,-1]}},
+ fly:{a:{hd:[22,64],sh:[31,66],hp:[59,66],kn:[80,70],ft:[82,90],el:[31,50,9],ha:[31,36,5]},b:{el:[32,63,22],ha:[32,58,33]},gear:[[16,70,64,70],[24,70,24,92],[58,70,58,92]]},
+ situp:{hw:5,ew:13,a:m(LIE,{kn:[68,69],ft:[80,88],el:[22,78],ha:[20,84]}),b:{hd:[50,51],sh:[53,60],el:[59,57],ha:[54,52]}},
  child:{prone:1,a:{hd:[24,58],sh:[32,62],hp:[60,62],kn:[62,88],ft:[84,88],el:[32,76],ha:[32,90]},b:{hd:[30,80],sh:[38,76],hp:[64,72],kn:[60,88],el:[25,84],ha:[12,88]}},
  hipflexor:{a:LUNGE_B,b:{hp:[53,64],sh:[51,36],hd:[51,27],el:[54,22],ha:[52,8]}},
  calfstretch:{a:m(S,{kn:[55,67],ft:[58,90],kn2:[46,68],ft2:[42,90],el:[60,28],ha:[72,26]}),b:{hd:[60,12],sh:[57,21],hp:[50,47],kn:[59,67],ft:[61,90],kn2:[42,68],ft2:[32,89],el:[68,27],ha:[80,24]},gear:[[82,6,82,92]]}
@@ -333,7 +335,7 @@ E('elev_piernas','Elevación de piernas','f','core','Abdomen bajo y flexores de 
  s:['Boca arriba, con las piernas estiradas y las manos a los lados.','Sube las piernas juntas hasta dejarlas verticales.','Baja lento sin tocar el piso y sin despegar la zona lumbar.'],e:'Arquear la espalda baja al bajar las piernas.'});
 E('press_mancuernas','Press con mancuernas','f','pecho','Pectoral, tríceps y hombro anterior','bench','db',0,{mat:'Banco plano y mancuernas',
  s:['Acuéstate con una mancuerna en cada mano a la altura del pecho.','Empuja hacia arriba hasta casi juntarlas, sin chocar las mancuernas.','Baja en 2 segundos hasta que los codos queden un poco por debajo del banco.'],e:'Bajar muy rápido o abrir los codos hasta 90°.'});
-E('aperturas','Aperturas con mancuernas','f','pecho','Pectoral','bench','db',0,{mat:'Banco y mancuernas',
+E('aperturas','Aperturas con mancuernas','f','pecho','Pectoral','fly','db',0,{mat:'Banco y mancuernas',
  s:['Acostado, sube las mancuernas sobre el pecho con los codos apenas flexionados.','Abre los brazos en arco hasta sentir el estiramiento del pecho.','Cierra por el mismo camino, como si abrazaras un árbol.'],e:'Estirar del todo los codos o usar demasiado peso.'});
 E('bulgara','Sentadilla búlgara','f','piernas','Cuádriceps y glúteo','lunge','db',0,{lvl:2,mat:'Banco y mancuernas',
  s:['Apoya el empeine de un pie en un banco detrás de ti.','Baja con el tronco erguido hasta que el muslo de adelante quede paralelo al piso.','Sube empujando con el talón de adelante. Completa y cambia de pierna.'],e:'Poner el pie de adelante muy cerca del banco.'});
@@ -451,7 +453,7 @@ E('wall_ball','Lanzamiento de balón a la pared','x','funcional','Piernas, glút
  s:['Sostén el balón a la altura del pecho, a un paso de la pared.','Baja a una sentadilla completa.','Sube con fuerza, lanza el balón a un punto alto de la pared y recíbelo bajando de nuevo.'],e:'Lanzar solo con los brazos o recibir el balón con el tronco caído.'});
 E('mclimb','Escaladores','x','funcional','Abdomen, hombros y piernas','mclimb',null,8,{bw:1,mat:'Sin equipo',
  s:['Ponte en plancha alta, con las manos bajo los hombros.','Lleva una rodilla al pecho y cámbiala por la otra, como si corrieras en el piso.','Mantén la cadera a la altura de los hombros. Cada rodilla cuenta una repetición.'],e:'Subir la cadera o apoyar los pies muy adelante. Para hacerlo sin impacto, cambia de pierna caminando.'});
-E('situp','Abdominales completos (sit-up)','x','funcional','Abdomen y flexores de cadera','crunch',null,4,{bw:1,low:1,mat:'Colchoneta',
+E('situp','Abdominales completos (sit-up)','x','funcional','Abdomen y flexores de cadera','situp',null,4,{bw:1,low:1,mat:'Colchoneta',
  s:['Acostado boca arriba, rodillas dobladas y pies apoyados.','Sube el tronco completo hasta quedar sentado, sin halar el cuello.','Baja con control hasta apoyar los hombros.'],e:'Tirar de la cabeza con las manos o subir de un tirón.'});
 E('jump_lunge','Zancadas con salto','x','funcional','Cuádriceps, glúteo y gemelos','lunge',null,8,{bw:1,lvl:2,imp:1,mat:'Sin equipo',
  s:['Baja a una zancada con el tronco recto.','Salta y cambia de pierna en el aire.','Cae suave en la zancada contraria. Cada caída cuenta una repetición.'],e:'Caer con la rodilla de adelante hacia adentro. Sin salto, hazlas alternando el paso.'});
@@ -807,11 +809,13 @@ const G3=(function(){
  function joints(ex,t){
   const Q=POSES[ex.pose],a=Q.a,b=Q.b||a,pt={},f=Q.front;
   for(const k in a){const q=b[k]||a[k];pt[k]=[a[k][0]+(q[0]-a[k][0])*t,a[k][1]+(q[1]-a[k][1])*t];}
+  const D3={};['el','ha','el2','ha2'].forEach(k=>{if(!a[k])return;const q=b[k]||a[k],za=a[k][2],zb=q[2];if(za!=null||zb!=null)D3[k]=[za,zb];});
   const hw=Q.hw||(ex.eq==='kb'?2.4:ex.eq&&ex.eq.slice(0,3)==='bar'&&ex.eq.indexOf('@')<0?12.5:10),ew=Q.ew||11,kw=Q.kw||5,fw=Q.fw||5.4;
   const V=f?(p,z)=>new T.Vector3(p[0]-50,93-p[1],z||0):(p,x)=>new T.Vector3(x||0,93-p[1],p[0]-50);
   const J={S:V(pt.sh),H:V(pt.hp),hd:V(pt.hd),Q,f};
-  if(f){J.el=[V([pt.el[0]+3,pt.el[1]],1),V([pt.el2[0]-3,pt.el2[1]],1)];J.ha=[V([pt.ha[0]+3,pt.ha[1]],2),V([pt.ha2[0]-3,pt.ha2[1]],2)];J.kn=[V(pt.kn),V(pt.kn2)];J.ft=[V(pt.ft),V(pt.ft2)];J.sd=[1,-1];}
-  else{J.el=[V(pt.el,-ew),V(pt.el2||pt.el,ew)];J.ha=[V(pt.ha,-hw),V(pt.ha2||pt.ha,hw)];J.kn=[V(pt.kn,-kw),V(pt.kn2||pt.kn,kw)];J.ft=[V(pt.ft,-fw),V(pt.ft2||pt.ft,fw)];J.sd=[-1,1];}
+  const dz=(k,def)=>{const d=D3[k];if(!d)return def;const z0=d[0]!=null?d[0]:def,z1=d[1]!=null?d[1]:def;return z0+(z1-z0)*t;},d2=(k,def)=>D3[k]?dz(k,def):dz(k.slice(0,2),def);
+  if(f){J.el=[V([pt.el[0]+3,pt.el[1]],dz('el',1)),V([pt.el2[0]-3,pt.el2[1]],dz('el2',1))];J.ha=[V([pt.ha[0]+3,pt.ha[1]],dz('ha',2)),V([pt.ha2[0]-3,pt.ha2[1]],dz('ha2',2))];J.kn=[V(pt.kn),V(pt.kn2)];J.ft=[V(pt.ft),V(pt.ft2)];J.sd=[1,-1];}
+  else{J.el=[V(pt.el,-dz('el',ew)),V(pt.el2||pt.el,d2('el2',ew))];J.ha=[V(pt.ha,-dz('ha',hw)),V(pt.ha2||pt.ha,d2('ha2',hw))];J.kn=[V(pt.kn,-kw),V(pt.kn2||pt.kn,kw)];J.ft=[V(pt.ft,-fw),V(pt.ft2||pt.ft,fw)];J.sd=[-1,1];}
   const y=J.S.clone().sub(J.H).normalize();let z=new T.Vector3(1,0,0).cross(y);if(z.lengthSq()<1e-4)z.set(0,0,1);z.normalize();let x=y.clone().cross(z).normalize();
   if(Q.prone){z.negate();x.negate();}
   J.x=x;J.y=y;J.z=z;J.q=basis(x,y,z);J.L=J.S.distanceTo(J.H);
@@ -819,6 +823,23 @@ const G3=(function(){
   const lx=new T.Vector3(1,0,0);J.lx=lx;
   J.sh=J.sd.map(s=>J.S.clone().addScaledVector(lx,s*9.2).addScaledVector(y,-2.4));
   J.hp=J.sd.map(s=>J.H.clone().addScaledVector(lx,s*4.5));
+  // Colisión: los brazos no atraviesan el torso ni la cabeza
+  const WX=10.6,WZ=7.4,UA=15,FA=13,tmp=new T.Vector3();
+  const out=(p,fwd)=>{tmp.copy(p).sub(J.H);const ly=tmp.dot(y);let m=0;
+   if(ly>3&&ly<J.L+2){const px=tmp.dot(x),pz=tmp.dot(z),r=(px/WX)*(px/WX)+(pz/WZ)*(pz/WZ);
+    if(r<1){if(Math.abs(px)/WX>.8&&!fwd){const nx=WX*Math.sqrt(Math.max(0,1-(pz/WZ)*(pz/WZ)))+.3;p.addScaledVector(x,(px<0?-nx:nx)-px);}
+     else{const nz=WZ*Math.sqrt(Math.max(0,1-(px/WX)*(px/WX)))+.3,sg=pz<-2.5?-1:1;m=sg*nz-pz;p.addScaledVector(z,m);}}}
+   tmp.copy(p).sub(J.hd);const dh=tmp.length();if(dh<7.2){if(dh<.01)tmp.copy(z);p.addScaledVector(tmp.normalize(),7.2-dh);}
+   return m;};
+  for(let i=0;i<2;i++){const s=J.sh[i],e=J.el[i],h=J.ha[i];
+   for(let n=0;n<3;n++){
+    e.sub(s).setLength(UA).add(s);out(e);
+    const mid=s.clone().lerp(e,.6),m1=out(mid.clone(),1);if(m1)e.addScaledVector(z,m1/.6);
+    e.sub(s).setLength(UA).add(s);
+    h.sub(e).setLength(FA).add(e);out(h);
+    [.35,.7].forEach(k=>{const q=e.clone().lerp(h,k),m2=out(q.clone(),1);if(m2)h.addScaledVector(z,Math.max(-14,Math.min(14,m2/k)));});
+    h.sub(e).setLength(FA).add(e);}
+  }
   return J;
  }
  function apply(J){
@@ -1197,13 +1218,13 @@ function renderEx(){
  const per=ex.cat==='s'?4200:ex.cat==='f'?2600:1300,box=$('#figbox'),run=exS.anim&&!still;
  let tt=1;
  if(REFIMG[ex.id]){}
- else if(G3){G3.use(p.sex);G3.mount($('#gl'),ex);const step=ts=>{if(!exS||exS.id!==ex.id)return;if(run)tt=(1-Math.cos(ts/per*2*Math.PI))/2;G3.draw(ex,tt);raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
+ else if(G3){G3.use(p.sex);G3.mount($('#gl'),ex);const step=ts=>{if(!exS||exS.id!==ex.id)return;if(run)tt=(1-Math.cos(ts/per*2*Math.PI))/2;if(window.__t!=null)tt=window.__t;G3.draw(ex,tt);raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
  else if(run){const step=ts=>{if(!exS)return;box.innerHTML=fig(ex,(1-Math.cos(ts/per*2*Math.PI))/2,'big');raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
 }
 
 /* ----- Cronómetro ----- */
 function startSession(){
- const {d}=ctx(),mk=(x,k,sets,met,rest)=>({id:x.ex.id,key:x.key,cat:k,sets,met,rest,rx:rx(x,k),laps:[],kgs:[],reps:[],sug:x.kg||0,rsug:k==='f'&&!x.ex.timed?x.rt||parseInt(x.reps,10)||0:0,pm:k==='f'?progTxt(x):'',t:0,es:0});
+ const {d}=ctx(),mk=(x,k,sets,met,rest)=>({id:x.ex.id,key:x.key,cat:k,sets,met,rest,rx:rx(x,k),laps:[],kgs:[],reps:[],sug:x.kg||0,rsug:k==='f'&&!x.ex.timed?x.rt||parseInt(x.reps,10)||0:0,pm:k==='f'?progTxt(x):'',tm:k==='c'?x.min:0,t:0,es:0});
  const W=d.cardio.wod,wit=W?Object.assign(mk(d.cardio,'c',1,d.cardio.met,0),{rx:W.fl+' · '+W.min+' min',rd:0,wod:{n:W.n,fmt:W.fmt,fl:W.fl,min:W.min,rounds:W.rounds,desc:W.desc,list:W.list.map(x=>({id:x.ex.id,wr:x.wr}))}}):null;
  const its=d.warm.map(x=>mk(x,'w',1,x.ex.met,0)).concat(d.strength.map(x=>mk(x,'f',x.sets,x.met,x.rest)),[wit||mk(d.cardio,'c',1,d.cardio.met,0)],d.stretch.map(x=>mk(x,'s',1,2.3,0)));
  st.session={pid:st.cur,day:dayIdx,title:d.title,start:Date.now(),items:its,idx:0,mode:'prep',mark:Date.now(),paused:0};save();
@@ -1261,7 +1282,7 @@ function vEntreno(){
   +'<section class="card" style="gap:6px"><h3>'+esc(W.n)+' · '+W.fl+' · '+W.min+' min</h3><p class="mu" style="font-size:14px">'+W.desc+'</p></section>'
   +'<div class="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="rgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC531"/><stop offset="1" stop-color="#FF7A1A"/></linearGradient></defs><circle cx="120" cy="120" r="104" class="r0"/><circle id="rg" cx="120" cy="120" r="104" class="r1" stroke-dasharray="653.5" stroke-dashoffset="653.5" transform="rotate(-90 120 120)"/></svg>'
   +'<div class="rin"><span class="rl">'+W.fl+'</span><b id="t_cur">00:00</b><span class="rs" id="w_st">'+(S.paused?'En pausa':work?'':'Preparación')+'</span></div><button type="button" class="pp" data-act="pause" aria-label="'+(S.paused?'Reanudar':'Pausar')+'">'+ic(S.paused?'play':'pause',28)+'</button></div>'
-  +'<p class="tot">Tiempo total <b id="t_tot">0:00</b>'+(cnt?' · Rondas hechas <b>'+(it.rd||0)+(W.rounds?' de '+W.rounds:'')+'</b>':'')+'</p>'
+  +'<p class="tot">Tiempo total <b id="t_tot">0:00</b> · <b id="t_kc">0</b> kcal'+(cnt?' · Rondas hechas <b>'+(it.rd||0)+(W.rounds?' de '+W.rounds:'')+'</b>':'')+'</p>'
   +(work&&cnt?'<button type="button" class="btn go" data-act="round">'+ic('plus',20)+'+1 ronda</button>':'')
   +'<button type="button" class="btn '+(work?'stop':'go')+'" data-act="'+(work?'lap':'go')+'">'+ic(work?'check':'play',20)+(work?'Terminé el circuito':'Empezar el circuito')+'</button>'
   +W.list.map((x,i)=>'<button type="button" class="exc" id="wx_'+i+'" data-ex="'+x.id+'">'+th(EX[x.id])+'<span class="t"><b>'+esc(EX[x.id].n)+'</b><small>'+x.wr+'</small></span><span class="pl">'+ic('play',16)+'</span></button>').join('')
@@ -1274,8 +1295,9 @@ function vEntreno(){
  +(menu?'<section class="card"><button type="button" class="btn gh" data-act="end">Terminar y guardar el entrenamiento</button><button type="button" class="btn gh" data-act="drop">Descartar sin guardar</button></section>':'')
  +'<button type="button" class="exc" data-ex="'+ex.id+'">'+th(ex)+'<span class="t"><b>'+esc(ex.n)+'</b><small>'+it.rx+'</small><span class="k">Ejercicio '+(S.idx+1)+' de '+S.items.length+'</span></span><span class="pl">'+ic('play',16)+'</span></button>'
  +'<div class="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="rgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C59BFF"/><stop offset="1" stop-color="#6A3DF0"/></linearGradient></defs><circle cx="120" cy="120" r="104" class="r0"/><circle id="rg" cx="120" cy="120" r="104" class="r1" stroke-dasharray="653.5" stroke-dashoffset="653.5" transform="rotate(-90 120 120)"/></svg>'
- +'<div class="rin"><span class="rl">'+B.n+'</span><b id="t_cur">00:00</b><span class="rs">'+state+'</span></div><button type="button" class="pp" data-act="pause" aria-label="'+(S.paused?'Reanudar':'Pausar')+'">'+ic(S.paused?'play':'pause',28)+'</button></div>'
- +'<p class="tot">Tiempo total <b id="t_tot">0:00</b></p>'
+ +'<div class="rin"><span class="rl">'+B.n+'</span><b id="t_cur">00:00</b><span class="rs" id="t_st">'+state+'</span></div><button type="button" class="pp" data-act="pause" aria-label="'+(S.paused?'Reanudar':'Pausar')+'">'+ic(S.paused?'play':'pause',28)+'</button></div>'
+ +'<p class="tot">Tiempo total <b id="t_tot">0:00</b> · <b id="t_kc">0</b> kcal</p>'
+ +(it.cat==='c'?'<p class="mu" style="text-align:center;font-size:14px">La meta son '+it.tm+' min, pero puedes seguir todo lo que quieras: el tiempo de más también suma calorías.</p>':'')
  +setCard(S,it,n)
  +'<button type="button" class="btn '+(work?'stop':'go')+'" data-act="'+(work?'lap':'go')+'">'+ic(work?'check':'play',20)+btn+'</button>'
  +(it.key?'<button type="button" class="btn gh" data-act="swapnow">'+ic('swap',18)+'Cambiar este ejercicio por uno parecido</button>':'')
@@ -1285,6 +1307,7 @@ function vEntreno(){
  tick();
 }
 let actx=null,wkey='',wlock=null;
+function kcLive(S,now){const e=document.getElementById('t_kc');if(!e)return;const w=calc(st.people[S.pid]).w;e.textContent=Math.round(S.items.reduce((s,x)=>s+x.met*w*(x.t||(x.es?now-x.es:0))/3600000,0));}
 function beep(f,d){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d);}catch(e){}}
 function keepOn(){try{if(navigator.wakeLock&&!wlock)navigator.wakeLock.request('screen').then(l=>{wlock=l;l.addEventListener('release',()=>{wlock=null;});}).catch(()=>{});}catch(e){}}
 function tick(){
@@ -1301,9 +1324,12 @@ function tick(){
   a.textContent=fmt2(Math.max(0,show));if(stE&&!S.paused)stE.textContent=txt;rg.style.strokeDashoffset=653.5*(1-frac);
   W.list.forEach((x,i)=>{const e2=document.getElementById('wx_'+i);if(e2)e2.style.outline=i===cur?'2px solid #FF7A1A':'';});
   if(key!==wkey&&!S.paused){if(wkey!==''||key==='fin')beep(key==='fin'?440:/b$|^r/.test(key)?520:880,key==='fin'?.6:.18);wkey=key;}
-  document.getElementById('t_tot').textContent=fmt(now-S.start);return;}
+  document.getElementById('t_tot').textContent=fmt(now-S.start);kcLive(S,now);return;}
  a.textContent=rest?(el<=rest?fmt2(rest-el):'+'+fmt2(el-rest)):fmt2(el);
- document.getElementById('rg').style.strokeDashoffset=653.5*(1-(rest?Math.min(1,el/rest):(el%60000)/60000));
+ const goal=it.cat==='c'&&it.tm&&S.mode==='work'?it.tm*60000:0,sE=document.getElementById('t_st');
+ if(goal&&sE&&!S.paused)sE.textContent=el<goal?'Meta: '+it.tm+' min':'Meta cumplida · +'+fmt(el-goal);
+ document.getElementById('rg').style.strokeDashoffset=653.5*(1-(rest?Math.min(1,el/rest):goal?Math.min(1,el/goal):(el%60000)/60000));
+ kcLive(S,now);
  document.getElementById('t_tot').textContent=fmt(now-S.start);
 }
 setInterval(tick,500);
