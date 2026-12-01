@@ -204,6 +204,25 @@ figcaption{font-size:12.5px;color:var(--mu);display:flex;justify-content:space-b
 .mus{display:flex;flex-wrap:wrap;gap:8px}
 .mus span{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px}
 @media (prefers-reduced-motion:reduce){.ring .r1{transition:none}}
+
+#onb{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 60% at 50% 0,#241B5C 0,var(--bg) 60%);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(24px);transition:opacity .4s ease,transform .4s ease}
+#onb.in{opacity:1;transform:none}
+#onb.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.ob-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
+.ob-dots{flex:1;display:flex;gap:6px;justify-content:center}
+.ob-dots i{width:34px;height:5px;border-radius:9px;background:rgba(255,255,255,.14);transition:background .3s}
+.ob-dots i.on{background:var(--pu2)}
+.ob-track{flex:1;display:flex;min-height:0;transition:transform .5s cubic-bezier(.22,.8,.24,1);will-change:transform}
+.ob-s{flex:0 0 100%;width:100%;overflow-y:auto;padding:8px 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;box-sizing:border-box}
+.ob-s h1{font-size:28px;line-height:1.15;margin:6px 0 0;text-wrap:balance}
+.ob-s>p{margin:0}
+.ob-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ob-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.ob-days button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:16px;color:var(--ink)}
+.ob-days [aria-pressed="true"]{background:linear-gradient(90deg,#6A3DF0,#8F5BFF);border-color:transparent}
+.ob-err{color:#FF8F8F;font-weight:700;min-height:1.2em;margin:0}
+.lnk[disabled]{opacity:.35}
+@media (prefers-reduced-motion:reduce){#onb,.ob-track{transition:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#0B0920">
@@ -631,6 +650,7 @@ const P=()=>{const p=st.people[st.cur];p.checks=p.checks||{};p.fav=p.fav||{};p.s
 let dayIdx=-1,filter='all',rmSel=null,ptab='resumen',allBadges=false,menu=false,fq='',fcat='',exS=null,raf=0;
 
 const I={
+drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
 home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
 dumb:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>',
 chart:'<path d="M5 20v-7M12 20V5M19 20v-11"/>',
@@ -1074,8 +1094,63 @@ function vInicio(){
  +'<svg width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="'+w.pct+' % de las sesiones de la semana"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DDC84"/><stop offset="1" stop-color="#FFC531"/></linearGradient></defs><circle cx="36" cy="36" r="26" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8"/><circle cx="36" cy="36" r="26" fill="none" stroke="url(#g1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+ci.toFixed(1)+'" stroke-dashoffset="'+(ci*(1-w.pct/100)).toFixed(1)+'" transform="rotate(-90 36 36)"/><text x="36" y="42" text-anchor="middle" font-size="17" font-weight="800" fill="#F4F2FF" font-family="inherit">'+w.pct+'%</text></svg></div>'
  +'<div class="pbar"><i style="width:'+w.pct+'%"></i></div><small class="mu">'+w.days+' de '+c.days+' sesiones hechas esta semana</small><a class="lnk" href="#objetivos" style="align-self:flex-start;padding-left:0">Cambiar objetivo</a></section>'
  +'<div class="g2"><div class="tile"><span style="color:var(--pu2)">'+ic('dumb',26)+'</span><b>'+nf(wm)+'</b><span>min/semana</span></div><div class="tile"><span style="color:#FF6A3D">'+ic('flame',26)+'</span><b>'+nf(wk)+'</b><span>kcal por quemar/semana</span></div><div class="tile"><span class="gr">'+ic('apple',26)+'</span><b>'+nf(c.target)+'</b><span>kcal / día</span></div><div class="tile"><span style="color:var(--pu2)">'+ic('scale',26)+'</span><b>'+res+'</b><span>por semana</span></div></div>'
- +startBtn(d)+dayChips(plan);
+ +startBtn(d)+dayChips(plan)+waterCard(p);
 }
+/* ----- Agua ----- */
+let wOpen=false;
+const WR=p=>Object.assign({on:false,every:60,from:7,to:21},p.wrem||{});
+const litros=ml=>nf(ml/1000,2).replace(/,?0+$/,'')+' L';
+function waterGoal(p){
+ if(+p.wgoal>0)return {ml:Math.round(+p.wgoal*1000),base:0,extra:0,own:1};
+ const c=calc(p),base=p.sex==='f'?1600:2000,wd=(new Date().getDay()+6)%7+1,i=c.wd.indexOf(wd);let extra=0;
+ if(i>=0){const pl=buildPlan(p)[i];if(pl)extra=Math.round(pl.min/60*500/50)*50;}
+ return {ml:base+extra,base,extra};
+}
+const waterToday=p=>(p.water||{})[today()]||0;
+function addWater(ml){
+ const p=P(),t=today();p.water=p.water||{};if(!p.wlog||p.wlog.d!==t)p.wlog={d:t,l:[]};
+ if(ml<0){const last=p.wlog.l.pop();if(!last)return;p.water[t]=Math.max(0,(p.water[t]||0)-last);}
+ else{p.water[t]=(p.water[t]||0)+ml;p.wlog.l.push(ml);p.wlast=Date.now();}
+ const lim=daysAgo(90);Object.keys(p.water).forEach(k=>{if(k<lim)delete p.water[k];});
+ save();const b=document.getElementById('wtoast');if(b)b.remove();
+}
+function waterCard(p){
+ const g=waterGoal(p),tot=waterToday(p),pct=Math.min(100,Math.round(tot/g.ml*100)),r=WR(p),hasN='Notification' in window,perm=hasN?Notification.permission:'none';
+ const opt=(arr,v,f)=>arr.map(x=>'<option value="'+x+'"'+(+x===+v?' selected':'')+'>'+f(x)+'</option>').join(''),hrs=[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23];
+ return '<section class="card" id="agua"><div class="mrow"><span class="sq" style="--c:#2E8BF0">'+ic('drop',26)+'</span><div style="flex:1;display:flex;flex-direction:column"><small class="mu">Agua de hoy</small><b style="font-size:19px">'+litros(tot)+' de '+litros(g.ml)+'</b></div><b style="font-size:19px;color:var(--bl)">'+pct+' %</b></div>'
+ +'<div class="pbar"><i style="width:'+pct+'%;background:var(--bl)"></i></div>'
+ +(tot>=g.ml?'<small class="gr" style="font-weight:800">¡Meta de agua cumplida por hoy!</small>':'<small class="mu">Te faltan '+litros(g.ml-tot)+' (unos '+Math.ceil((g.ml-tot)/250)+' vasos).</small>')
+ +'<div class="kgrow"><button type="button" class="btn go" data-water="250">'+ic('plus',18)+'Vaso 250 ml</button><button type="button" class="btn gh" data-water="500">'+ic('plus',18)+'Botella 500 ml</button></div>'
+ +'<div class="mrow"><button type="button" class="lnk" data-water="-1" style="padding-left:0"'+(p.wlog&&p.wlog.d===today()&&p.wlog.l.length?'':' disabled')+'>Deshacer el último</button><button type="button" class="lnk" data-act="wopen" aria-expanded="'+wOpen+'" style="margin-left:auto">'+ic('bell',16)+' Recordatorios'+(r.on?' (activos)':'')+'</button></div>'
+ +(wOpen?'<div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:10px">'
+  +'<small class="mu">'+(g.own?'Meta puesta por ti: '+litros(g.ml)+' al día.':'Meta recomendada: '+litros(g.base)+' de bebidas al día'+(g.extra?' más '+litros(g.extra)+' por el entrenamiento de hoy':'')+'. Sale de la referencia europea de agua para adultos (2,5 L hombres y 2 L mujeres contando la comida, que aporta cerca de una quinta parte) y de medio litro extra por hora de ejercicio. Con calor o mucho sudor necesitas más.')+'</small>'
+  +'<label class="f" for="w_goal">Meta propia en litros (vacío = recomendada)<input id="w_goal" type="number" inputmode="decimal" min="0" max="8" step=".1" value="'+esc(p.wgoal||'')+'" placeholder="'+String(g.ml/1000).replace('.',',')+'"></label>'
+  +'<button type="button" class="btn '+(r.on?'gh':'pur')+'" data-act="wrem">'+ic('bell',18)+(r.on?'Desactivar recordatorios':'Activar recordatorios de agua')+'</button>'
+  +'<div class="inline"><label class="f" for="w_every" style="flex:1 1 110px">Avisar cada<select id="w_every">'+opt([30,45,60,90,120],r.every,x=>x<60?x+' min':x===60?'1 hora':x===90?'1 h 30':'2 horas')+'</select></label><label class="f" for="w_from" style="flex:1 1 90px">Desde<select id="w_from">'+opt(hrs,r.from,x=>x+':00')+'</select></label><label class="f" for="w_to" style="flex:1 1 90px">Hasta<select id="w_to">'+opt(hrs,r.to,x=>x+':00')+'</select></label></div>'
+  +'<small class="mu">'+(!hasN?'Este navegador no permite notificaciones del sistema; el aviso aparece dentro de la app. En iPhone, instala primero GymFit en la pantalla de inicio.':perm==='denied'?'Las notificaciones están bloqueadas para este sitio: actívalas en los ajustes del navegador. Mientras tanto el aviso aparece dentro de la app.':perm==='granted'?'Notificaciones permitidas.':'Al activar, el celular te pedirá permiso para mostrar notificaciones.')+' Los avisos llegan mientras GymFit esté abierta, aunque la tengas en segundo plano. Con la app cerrada del todo no llegan.</small></div>':'')
+ +'</section>';
+}
+function waterNotify(p,tot,g){
+ const body='Llevas '+litros(tot)+' de '+litros(g.ml)+'. Tómate un vaso de agua.';
+ try{if('Notification' in window&&Notification.permission==='granted'){const o={body,icon:'icon-192.png',badge:'icon-192.png',tag:'gymfit-agua',renotify:true};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification('Hora de tomar agua',o)).catch(()=>{try{new Notification('Hora de tomar agua',o);}catch(e){}});
+  else new Notification('Hora de tomar agua',o);}}catch(e){}
+ if(document.getElementById('wtoast'))return;
+ const b=document.createElement('div');b.id='wtoast';b.setAttribute('role','status');
+ b.style.cssText='position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:85;background:#12233F;border:1px solid var(--bl);border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px;max-width:460px;margin:0 auto';
+ b.innerHTML='<b>Hora de tomar agua</b><span class="mu" style="font-size:14px">'+body+'</span><div style="display:flex;gap:8px"><button type="button" class="btn go" id="wt_ok" style="flex:1;min-height:46px">Ya tomé un vaso</button><button type="button" class="btn gh" id="wt_no" style="flex:1;min-height:46px">Después</button></div>';
+ document.body.appendChild(b);
+ b.querySelector('#wt_ok').onclick=()=>{addWater(250);if(location.hash===''||location.hash==='#inicio')rerender();};
+ b.querySelector('#wt_no').onclick=()=>b.remove();
+}
+function waterTick(){
+ try{const p=P(),r=WR(p);if(!r.on||st.session)return;const n=new Date(),hr=n.getHours();if(hr<r.from||hr>=r.to)return;
+  const g=waterGoal(p),tot=waterToday(p);if(tot>=g.ml)return;
+  const start=new Date(n.getFullYear(),n.getMonth(),n.getDate(),r.from).getTime(),last=Math.max(p.wlast||0,p.wnote||0,start);
+  if(Date.now()-last<r.every*60000)return;
+  p.wnote=Date.now();save();waterNotify(p,tot,g);}catch(e){}
+}
+window.gfWaterTick=waterTick;
 
 /* ----- Rutina ----- */
 function vRutina(){
@@ -1494,7 +1569,8 @@ function vPerfil(){
  +'<a class="btn gh" href="#indicadores">Ver mis indicadores y repetición máxima</a>'
  +(many?'<button type="button" class="btn gh" data-act="delp" style="color:#FF8A8C">Eliminar a esta persona</button>':'')
  +'<p class="mu" style="font-size:13.5px">Todo se guarda solo en este dispositivo. Si tienes una lesión o una condición médica, consulta a tu médico antes de empezar.</p>';
- if(window.gfCanInst&&window.gfCanInst())h+='<button type="button" class="btn gh" onclick="gfInst()">Instalar la aplicación en este celular</button>';
+ h+='<button type="button" class="btn gh" data-act="onb">Repetir las preguntas de bienvenida</button>';
+  if(window.gfCanInst&&window.gfCanInst())h+='<button type="button" class="btn gh" onclick="gfInst()">Instalar la aplicación en este celular</button>';
   $('#view').innerHTML=h;
 }
 
@@ -1526,6 +1602,7 @@ $('#ov').addEventListener('click',e=>{
  }
 });
 $('#view').addEventListener('input',e=>{
+ if(['w_goal','w_every','w_from','w_to'].includes(e.target.id)){const p=P(),t=e.target;if(t.id==='w_goal')p.wgoal=t.value;else{p.wrem=WR(p);p.wrem[t.id.slice(2)]=+t.value;if(p.wrem.to<=p.wrem.from)p.wrem.to=Math.min(23,p.wrem.from+1);}save();if(t.id!=='w_goal')rerender();return;}
  if(e.target.id==='fd_x'||e.target.id==='fd_c'){fq=$('#fd_x').value;fcat=$('#fd_c').value;drawFoods();return;}
  if(e.target.dataset.ce!=null||e.target.id==='c_title'){const {p,d}=ctx(),C=custOf(p,d,curWd(),true),t=e.target;if(t.id==='c_title')C.title=t.value;else if(C.items[+t.dataset.ce])C.items[+t.dataset.ce][t.dataset.f]=t.value;save();return;}
  if(e.target.id==='kg_in'||e.target.id==='rep_in'){const S=st.session;if(S){S.items[S.idx][e.target.id==='kg_in'?'draft':'draftR']=e.target.value;save();}return;}
@@ -1566,6 +1643,7 @@ $('#view').addEventListener('click',e=>{
  if(el=q('[data-fdel]')){p.food[today()].splice(+el.dataset.fdel,1);save();rerender();return;}
  if(el=q('[data-ldel]')){p.log=p.log.filter(x=>x.d!==el.dataset.ldel);save();rerender();return;}
  if(el=q('[data-ddel]')){p.done=p.done.filter(x=>String(x.id)!==el.dataset.ddel);save();rerender();return;}
+ if(el=q('[data-water]')){addWater(+el.dataset.water);rerender();return;}
  if(el=q('[data-cgrp]')){edG=el.dataset.cgrp;const y=window.scrollY;rerender();window.scrollTo(0,y);return;}
  if((el=q('[data-cadd]'))||(el=q('[data-cdel]'))||(el=q('[data-cmv]'))){const {d}=ctx(),C=custOf(p,d,curWd(),true),ds=el.dataset,y=window.scrollY;
   if(ds.cadd)C.items.push({id:ds.cadd,sets:'',reps:'',rest:'',kg:''});
@@ -1579,9 +1657,12 @@ $('#view').addEventListener('click',e=>{
   if(a==='notif'){showNotices();return;}
   if(a==='menu'){menu=!menu;vEntreno();return;}
   if(a==='badges'){allBadges=!allBadges;rerender();return;}
-  if(a==='addp'){st.seq=(st.seq||1)+1;const id='p'+st.seq+'_'+Date.now().toString(36);st.people[id]=newPerson('Persona '+(Object.keys(st.people).length+1));st.cur=id;dayIdx=-1;save();route();return;}
+  if(a==='addp'){st.seq=(st.seq||1)+1;const id='p'+st.seq+'_'+Date.now().toString(36);st.people[id]=newPerson('Persona '+(Object.keys(st.people).length+1));st.people[id].fresh=true;st.cur=id;dayIdx=-1;save();route();showOnb();return;}
   if(a==='delp'){try{localStorage.removeItem(PK(st.cur));}catch(er){}if(mine())st.session=null;delete st.people[st.cur];st.cur=Object.keys(st.people)[0];dayIdx=-1;save();route();return;}
   if(a==='swapnow'){const S=st.session,it=S&&S.items[S.idx];if(!it||!it.key)return;if(S.paused)sessAct('pause');exS={id:it.id,key:it.key,tab:'como',anim:true,choose:true,sess:true};$('#ov').classList.add('open');$('#ov').scrollTop=0;renderEx();return;}
+  if(a==='wopen'){wOpen=!wOpen;rerender();return;}
+  if(a==='wrem'){p.wrem=WR(p);p.wrem.on=!p.wrem.on;if(p.wrem.on){p.wnote=Date.now();try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(()=>rerender(),()=>{});}catch(e){}}save();rerender();return;}
+  if(a==='onb'){showOnb(true);return;}
   if(a==='soft'){p.deload=wk0();save();rerender();return;}
   if(a==='unsoft'||a==='nosoft'){if(a==='unsoft')p.deload='';p.softNo=wk0();save();rerender();return;}
   if(['go','lap','skip','end','drop','pause','round'].includes(a)){sessAct(a);return;}
@@ -1589,6 +1670,59 @@ $('#view').addEventListener('click',e=>{
 });
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ----- Bienvenida ----- */
+let ob=null;
+const OBD={perder:'Adelgazar y quemar grasa',definir:'Marcar el músculo y bajar grasa',musculo:'Aumentar el tamaño de tus músculos',fuerza:'Levantar cada vez más peso',resistencia:'Aguantar más y cuidar el corazón',salud:'Sentirte bien y mantenerte activo'};
+function showOnb(force){
+ const p=P();if(!force&&!((p.example&&!st.noOnb)||p.fresh))return;if(document.getElementById('onb')||st.session)return;
+ ob={step:0,goal:force?p.goal:'',name:p.example||p.fresh?'':p.name||'',sex:p.sex||'m',age:force?p.age:'',weight:force?p.weight:'',height:force?p.height:'',level:+p.level||1,wd:calc(p).wd.slice(),minutes:+p.minutes||60,force:!!force};
+ const b=document.createElement('div');b.id='onb';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','Bienvenida a GymFit');
+ const num=(id,lab,val,ph,min,max)=>'<label class="f" for="'+id+'">'+lab+'<input id="'+id+'" type="number" inputmode="decimal" min="'+min+'" max="'+max+'" value="'+esc(val)+'" placeholder="'+ph+'"></label>';
+ b.innerHTML='<div class="ob-top"><button type="button" class="icb" data-ob="back" aria-label="Volver">'+ic('back',22)+'</button><div class="ob-dots" aria-hidden="true"><i></i><i></i><i></i></div><button type="button" class="lnk" data-ob="skip">Omitir</button></div>'
+ +'<div class="ob-track">'
+ +'<section class="ob-s"><div class="logo" style="justify-content:center">'+ic('dumb',34,'stroke-width="3"')+'<span>GymFit</span></div><h1>¿Cuál es tu objetivo?</h1><p class="mu">Elige uno. Con él armamos tu rutina y tu plan de comidas; lo puedes cambiar cuando quieras.</p>'
+ +Object.keys(GOALS).map(k=>'<button type="button" class="card goal" data-obg="'+k+'" aria-pressed="'+(ob.goal===k)+'"><span class="mrow"><span class="sq" style="--c:'+GIC[k][1]+'">'+ic(GIC[k][0],26)+'</span><span style="flex:1;display:flex;flex-direction:column;text-align:left"><b>'+GOALS[k].n+'</b><small class="mu">'+OBD[k]+'</small></span>'+ic('next',20)+'</span></button>').join('')+'</section>'
+ +'<section class="ob-s"><h1>Cuéntanos de ti</h1><p class="mu">Con estos datos calculamos tus calorías, tus pulsaciones y el peso de cada ejercicio.</p>'
+ +'<label class="f" for="ob_name">¿Cómo te llamas?<input id="ob_name" type="text" maxlength="40" autocomplete="given-name" value="'+esc(ob.name)+'" placeholder="Tu nombre"></label>'
+ +'<span class="f">Sexo<span class="pills" id="ob_sex"><button type="button" data-obs="m">Hombre</button><button type="button" data-obs="f">Mujer</button></span></span>'
+ +'<div class="ob-3">'+num('ob_age','Edad (años)',ob.age,'30',12,95)+num('ob_weight','Peso (kg)',ob.weight,'70',30,250)+num('ob_height','Estatura (cm)',ob.height,'170',120,230)+'</div>'
+ +'<p class="ob-err" id="ob_e1" role="alert"></p><button type="button" class="btn pur" data-ob="next">Continuar'+ic('next',20)+'</button></section>'
+ +'<section class="ob-s"><h1>¿Cómo vas a entrenar?</h1><p class="mu">Lo último: tu nivel y los días que puedes ir.</p>'
+ +'<span class="f">Tu nivel<span class="pills" id="ob_lvl">'+Object.keys(LEVELS).map(k=>'<button type="button" data-obl="'+k+'">'+LEVELS[k]+'</button>').join('')+'</span></span>'
+ +'<span class="f">Días de entrenamiento<span class="ob-days" id="ob_days">'+['L','M','X','J','V','S','D'].map((x,i)=>'<button type="button" data-obd="'+(i+1)+'" aria-label="'+WDN[i+1]+'">'+x+'</button>').join('')+'</span></span>'
+ +'<span class="f">Minutos por sesión<span class="pills" id="ob_min">'+[30,45,60,75,90].map(x=>'<button type="button" data-obm="'+x+'">'+x+'</button>').join('')+'</span></span>'
+ +'<p class="ob-err" id="ob_e2" role="alert"></p><button type="button" class="btn go" data-ob="done">'+ic('check',20)+'Ver mi rutina</button></section>'
+ +'</div>';
+ document.body.appendChild(b);
+ const paint=()=>{b.querySelector('.ob-track').style.transform='translateX(-'+ob.step*100+'%)';
+  b.querySelectorAll('.ob-dots i').forEach((x,i)=>x.classList.toggle('on',i<=ob.step));b.querySelector('[data-ob="back"]').style.visibility=ob.step?'visible':'hidden';
+  b.querySelectorAll('.ob-s').forEach((s,i)=>{s.inert=i!==ob.step;s.setAttribute('aria-hidden',i!==ob.step);});
+  b.querySelectorAll('[data-obg]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.obg===ob.goal));
+  b.querySelectorAll('[data-obs]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.obs===ob.sex));
+  b.querySelectorAll('[data-obl]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.obl===ob.level));
+  b.querySelectorAll('[data-obd]').forEach(x=>x.setAttribute('aria-pressed',ob.wd.includes(+x.dataset.obd)));
+  b.querySelectorAll('[data-obm]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.obm===ob.minutes));};
+ const close=()=>{b.classList.add('out');setTimeout(()=>b.remove(),450);};
+ b.addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.indexOf('ob_')===0)ob[t.id.slice(3)]=t.value;});
+ b.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;const ds=el.dataset;
+  if(ds.obg){ob.goal=ds.obg;paint();setTimeout(()=>{ob.step=1;paint();},180);return;}
+  if(ds.obs){ob.sex=ds.obs;paint();return;}
+  if(ds.obl){ob.level=+ds.obl;paint();return;}
+  if(ds.obm){ob.minutes=+ds.obm;paint();return;}
+  if(ds.obd){const d=+ds.obd,i=ob.wd.indexOf(d);if(i>=0)ob.wd.splice(i,1);else ob.wd.push(d);ob.wd.sort();paint();return;}
+  if(ds.ob==='back'){ob.step=Math.max(0,ob.step-1);paint();return;}
+  if(ds.ob==='skip'){const p=P();if(p.example)st.noOnb=true;p.fresh=false;save();close();return;}
+  if(ds.ob==='next'){const a=+ob.age,w=+String(ob.weight).replace(',','.'),hh=+String(ob.height).replace(',','.'),er=b.querySelector('#ob_e1');
+   er.textContent=!(a>=12&&a<=95)?'Escribe tu edad en años (entre 12 y 95).':!(w>=30&&w<=250)?'Escribe tu peso en kilos (entre 30 y 250).':!(hh>=120&&hh<=230)?'Escribe tu estatura en centímetros (entre 120 y 230).':'';
+   if(er.textContent)return;ob.step=2;paint();return;}
+  if(ds.ob==='done'){const er=b.querySelector('#ob_e2');if(!ob.wd.length){er.textContent='Elige al menos un día de entrenamiento.';return;}
+   const p=P();Object.assign(p,{goal:ob.goal||p.goal,name:String(ob.name).trim()||'Yo',sex:ob.sex,age:Math.round(+ob.age),weight:+String(ob.weight).replace(',','.'),height:Math.round(+String(ob.height).replace(',','.')),level:ob.level,wd:ob.wd.slice(),days:ob.wd.length,minutes:ob.minutes,example:false,fresh:false});
+   if(!ob.force){p.swaps={};}dayIdx=-1;save();if(location.hash&&location.hash!=='#inicio')location.hash='inicio';else route();window.scrollTo(0,0);close();return;}
+ });
+ paint();requestAnimationFrame(()=>b.classList.add('in'));
+}
+showOnb();
+setInterval(waterTick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)waterTick();});setTimeout(waterTick,4000);
 /* ----- Instalar como aplicación ----- */
 let defP=null;
 const INK='gymfit-inst-no';
@@ -1598,6 +1732,7 @@ const canInst=()=>!standalone()&&!!document.querySelector('link[rel="manifest"]'
 window.gfCanInst=canInst;
 function instBar(force){
  if(!canInst()||document.getElementById('inst'))return;
+ if(!force&&document.getElementById('onb')){setTimeout(()=>instBar(false),8000);return;}
  if(!force){if(location.hash==='#entreno')return;try{if(Date.now()-(+localStorage.getItem(INK)||0)<7*864e5)return;}catch(e){}}
  const ios=!defP,b=document.createElement('div');b.id='inst';b.setAttribute('role','dialog');b.setAttribute('aria-label','Instalar la aplicación');
  b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;background:#1B1640;border:1px solid #6E56F8;border-radius:18px;padding:14px;box-shadow:0 12px 34px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto';
