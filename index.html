@@ -1472,7 +1472,8 @@ function vPerfil(){
  +'<a class="btn gh" href="#indicadores">Ver mis indicadores y repetición máxima</a>'
  +(many?'<button type="button" class="btn gh" data-act="delp" style="color:#FF8A8C">Eliminar a esta persona</button>':'')
  +'<p class="mu" style="font-size:13.5px">Todo se guarda solo en este dispositivo. Si tienes una lesión o una condición médica, consulta a tu médico antes de empezar.</p>';
- $('#view').innerHTML=h;
+ if(window.gfCanInst&&window.gfCanInst())h+='<button type="button" class="btn gh" onclick="gfInst()">Instalar la aplicación en este celular</button>';
+  $('#view').innerHTML=h;
 }
 
 /* ----- Navegación y eventos ----- */
@@ -1566,6 +1567,32 @@ $('#view').addEventListener('click',e=>{
 });
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ----- Instalar como aplicación ----- */
+let defP=null;
+const INK='gymfit-inst-no';
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const canInst=()=>!standalone()&&!!document.querySelector('link[rel="manifest"]')&&(!!defP||isIOS());
+window.gfCanInst=canInst;
+function instBar(force){
+ if(!canInst()||document.getElementById('inst'))return;
+ if(!force){if(location.hash==='#entreno')return;try{if(Date.now()-(+localStorage.getItem(INK)||0)<7*864e5)return;}catch(e){}}
+ const ios=!defP,b=document.createElement('div');b.id='inst';b.setAttribute('role','dialog');b.setAttribute('aria-label','Instalar la aplicación');
+ b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;background:#1B1640;border:1px solid #6E56F8;border-radius:18px;padding:14px;box-shadow:0 12px 34px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto';
+ b.innerHTML='<b style="font-size:17px">¿Deseas instalar la aplicación?</b><span class="mu" style="font-size:14px">GymFit queda en la pantalla de inicio de tu celular y abre a pantalla completa, como cualquier app.</span>'
+  +'<div id="inst_how" hidden style="font-size:15px;line-height:1.5">En iPhone se instala desde Safari:<br>1. Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba).<br>2. Elige <b>«Agregar a inicio»</b>.<br>3. Toca <b>Agregar</b>.</div>'
+  +'<div style="display:flex;gap:8px"><button type="button" class="btn go" id="inst_ok" style="flex:1">'+(ios?'Ver cómo instalar':'Instalar')+'</button><button type="button" class="btn gh" id="inst_no" style="flex:1">Ahora no</button></div>';
+ document.body.appendChild(b);
+ b.querySelector('#inst_no').onclick=()=>{try{localStorage.setItem(INK,String(Date.now()));}catch(e){}b.remove();};
+ b.querySelector('#inst_ok').onclick=()=>{
+  if(defP){const p=defP;defP=null;p.prompt();(p.userChoice||Promise.resolve()).then(()=>b.remove(),()=>b.remove());}
+  else{b.querySelector('#inst_how').hidden=false;b.querySelector('#inst_ok').style.display='none';b.querySelector('#inst_no').textContent='Entendido';}};
+}
+window.gfInst=()=>instBar(true);
+let instT=Date.now();
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();defP=e;setTimeout(()=>instBar(false),Math.max(0,5000-(Date.now()-instT)));});
+window.addEventListener('appinstalled',()=>{defP=null;const b=document.getElementById('inst');if(b)b.remove();});
+setTimeout(()=>instBar(false),5000);
 })();
 </script>
 </body>
