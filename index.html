@@ -832,7 +832,7 @@ const G3=(function(){
   J.at=(i,j,k)=>J.S.clone().addScaledVector(x,i).addScaledVector(y,j).addScaledVector(z,k);
   const lx=new T.Vector3(1,0,0);J.lx=lx;
   J.sh=J.sd.map(s=>J.S.clone().addScaledVector(lx,s*9.2).addScaledVector(y,-2.4));
-  J.hp=J.sd.map(s=>J.H.clone().addScaledVector(lx,s*4.5));
+  J.hp=J.sd.map(s=>J.H.clone().addScaledVector(lx,s*4.5));J.eq=ex.eq;
   // Colisión: los brazos no atraviesan el torso ni la cabeza
   const WX=10.6,WZ=7.4,UA=15,FA=13,tmp=new T.Vector3();
   const out=(p,fwd)=>{tmp.copy(p).sub(J.H);const ly=tmp.dot(y);let m=0;
@@ -954,9 +954,18 @@ const G3=(function(){
   RIG.holder.updateMatrixWorld(true);hips.position.copy(hips.parent.worldToLocal(hw));hips.updateMatrixWorld(true);
   const aim=(n,a,c,hint)=>{const bone=b[n],y=c.clone().sub(a);if(y.lengthSq()<1e-8)return;y.normalize();const tq=frameQ(y,hint).multiply(R[n].fInv).multiply(R[n].q),p=bone.parent.getWorldQuaternion(new T.Quaternion());bone.quaternion.copy(p.invert().multiply(tq));bone.updateMatrixWorld(true);};
   for(let i=0;i<2;i++){const sd=J.sd[i]*J.x.x>0?'Left':'Right',sh=J.sh[i],e=J.el[i],h=J.ha[i],hp=J.hp[i],k=J.kn[i],ft=J.ft[i];
-   aim(sd+'Arm',sh,e,bend(sh,e,h).addScaledVector(J.z,.3));aim(sd+'ForeArm',e,h,bend(h,e,sh).addScaledVector(J.z,.3));
-   aim(sd+'UpLeg',hp,k,bend(hp,k,ft).multiplyScalar(-1).addScaledVector(J.z,.3));aim(sd+'Leg',k,ft,bend(ft,k,hp).multiplyScalar(-1).addScaledVector(J.z,.3));
-   const hb=b[sd+'Hand'],mb=b[sd+'HandMiddle1']||hb,hpz=hb.getWorldPosition(new T.Vector3());J.ha[i]=hpz.lerp(mb.getWorldPosition(new T.Vector3()),.6);}
+   aim(sd+'UpLeg',hp,k,bend(hp,k,ft).multiplyScalar(-1).addScaledVector(J.z,.3));aim(sd+'Leg',k,ft,bend(ft,k,hp).multiplyScalar(-1).addScaledVector(J.z,.3));}
+  // Brazos después de las piernas: si la mano real queda dentro de un muslo, se abre el brazo y se vuelve a apuntar
+  const wp=n=>b[n].getWorldPosition(new T.Vector3()),TH=J.eq==='kb'?null:[[wp('LeftUpLeg'),wp('LeftLeg')],[wp('RightUpLeg'),wp('RightLeg')]],RT=6.6+(J.eq==='db'?3.6:J.eq==='dbh'?3:1.2);
+  const dseg=(p,A,B)=>{const ab=B.clone().sub(A),k=Math.max(0,Math.min(1,p.clone().sub(A).dot(ab)/ab.lengthSq()));return p.distanceTo(A.addScaledVector(ab,k));};
+  for(let i=0;i<2;i++){const sd=J.sd[i]*J.x.x>0?'Left':'Right',sh=J.sh[i],e=J.el[i].clone(),h=J.ha[i].clone();
+   const hb=b[sd+'Hand'],mb=b[sd+'HandMiddle1']||hb;let hand;
+   for(let n=0;n<5;n++){
+    aim(sd+'Arm',sh,e,bend(sh,e,h).addScaledVector(J.z,.3));aim(sd+'ForeArm',e,h,bend(h,e,sh).addScaledVector(J.z,.3));
+    const w=hb.getWorldPosition(new T.Vector3());hand=w.clone().lerp(mb.getWorldPosition(new T.Vector3()),.6);
+    if(!TH)break;let d=1e9;TH.forEach(s=>{d=Math.min(d,dseg(hand,s[0].clone(),s[1]),dseg(w,s[0].clone(),s[1])+1);});
+    if(d>=RT)break;const push=(RT-d)*1.15+.3;h.addScaledVector(J.x,J.sd[i]*push);e.addScaledVector(J.x,J.sd[i]*push*.55);}
+   J.el[i]=e;J.ha[i]=hand;}
   RIG.mirror.forEach(m=>{m[0].position.copy(m[1].position);m[0].quaternion.copy(m[1].quaternion);});
  }
  const loading={};
