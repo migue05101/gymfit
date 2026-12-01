@@ -241,7 +241,8 @@ const POSES={
  kick:{a:m(ROWT,{el:[48,44],ha:[56,58]}),b:{el:[48,44],ha:[33,42]}},
  ohtri:{a:m(S,{el:[53,4],ha:[45,14]}),b:{el:[52,3],ha:[52,-12]}},
  skull:{hw:7,ew:8,a:{hd:[22,64],sh:[31,66],hp:[59,66],kn:[80,70],ft:[82,90],el:[29,50],ha:[28,34]},b:{el:[28,50],ha:[15,55]},gear:[[16,70,64,70],[24,70,24,92],[58,70,58,92]]},
- curl:{a:m(S,{el:[50,33],ha:[52,48]}),b:{el:[51,33],ha:[58,20]}},
+ curl:{a:m(S,{el:[50,33],ha:[55,47]}),b:{el:[51,33],ha:[58,20]}},
+ curld:{hw:13,ew:12,a:m(S,{el:[50,33],ha:[52,48]}),b:{el:[51,33],ha:[58,20]}},
  pushdown:{cab:[63,-16],a:m(S,{hd:[51,9],el:[51,33],ha:[62,30]}),b:{el:[51,33],ha:[53,48]}},
  raise:{front:true,a:F,b:{el:[64,21],ha:[79,19],el2:[36,21],ha2:[21,19]}},
  jack:{front:true,a:F,b:{el:[60,5],ha:[55,-9],el2:[40,5],ha2:[45,-9],kn:[59,67],ft:[67,88],kn2:[41,67],ft2:[33,88]}},
@@ -319,9 +320,9 @@ E('press_militar','Press militar','f','hombro','Deltoides, tríceps y core','ohp
  s:['De pie, con la barra a la altura de las clavículas y el abdomen firme.','Empuja en línea recta hasta estirar los brazos sobre la cabeza.','Baja con control hasta las clavículas.'],e:'Arquear la espalda baja para subir el peso.'});
 E('laterales','Elevaciones laterales','f','hombro','Deltoides medio','raise','db',0,{mat:'Mancuernas',
  s:['De pie, con una mancuerna en cada mano y los codos apenas flexionados.','Sube los brazos a los lados hasta la altura de los hombros.','Baja lento, sin dejar caer el peso.'],e:'Usar mucho peso y subir con impulso del cuerpo.'});
-E('curl','Curl de bíceps','f','biceps','Bíceps y antebrazo','curl','db',0,{rm:1,mat:'Mancuernas o barra',
+E('curl','Curl de bíceps','f','biceps','Bíceps y antebrazo','curld','db',0,{rm:1,mat:'Mancuernas o barra',
  s:['De pie, con los codos pegados al cuerpo y las palmas al frente.','Flexiona los codos y sube el peso hasta los hombros.','Baja despacio hasta estirar por completo.'],e:'Mover los codos hacia adelante o balancear el tronco.'});
-E('curl_martillo','Curl martillo','f','biceps','Bíceps, braquial y antebrazo','curl','db',0,{mat:'Mancuernas',
+E('curl_martillo','Curl martillo','f','biceps','Bíceps, braquial y antebrazo','curld','dbh',0,{mat:'Mancuernas',
  s:['De pie, con las mancuernas a los lados y las palmas mirándose.','Sube el peso sin girar la muñeca, con los codos pegados al cuerpo.','Baja despacio hasta estirar los brazos.'],e:'Balancear el tronco para subir el peso.'});
 E('press_frances','Press francés','f','triceps','Tríceps','skull','bar',0,{lvl:2,mat:'Banco y barra Z o mancuernas',
  s:['Acostado en el banco, sube la barra con los brazos estirados sobre el pecho.','Dobla solo los codos y baja la barra hacia la frente.','Extiende los codos sin mover los hombros.'],e:'Abrir los codos hacia los lados.'});
@@ -351,7 +352,7 @@ E('pajaros','Pájaros (aperturas inclinado)','f','hombro','Deltoides posterior y
  s:['Inclina el tronco con la espalda recta y los brazos colgando.','Abre los brazos a los lados juntando los omóplatos.','Baja con control, sin dejar caer el peso.'],e:'Levantar el tronco para ayudarse.'});
 E('curl_barra','Curl con barra','f','biceps','Bíceps','curl','bar',0,{rm:1,mat:'Barra recta o Z',
  s:['De pie, con la barra tomada al ancho de los hombros.','Sube la barra hasta los hombros sin mover los codos.','Baja despacio hasta estirar los brazos.'],e:'Echar el tronco hacia atrás para subir.'});
-E('curl_conc','Curl concentrado','f','biceps','Bíceps','curl','db',0,{mat:'Mancuerna y banco',
+E('curl_conc','Curl concentrado','f','biceps','Bíceps','curld','db',0,{mat:'Mancuerna y banco',
  s:['Sentado, apoya el codo en la cara interna del muslo.','Sube la mancuerna hacia el hombro apretando el bíceps.','Baja lento. Completa y cambia de brazo.'],e:'Despegar el codo del muslo.'});
 E('patada','Patada de tríceps','f','triceps','Tríceps','kick','db',0,{mat:'Mancuernas',
  s:['Inclina el tronco y pega los codos a las costillas, doblados a 90°.','Estira los brazos hacia atrás hasta dejarlos rectos.','Vuelve despacio sin mover el codo.'],e:'Balancear el brazo desde el hombro.'});
@@ -809,6 +810,15 @@ const G3=(function(){
  function joints(ex,t){
   const Q=POSES[ex.pose],a=Q.a,b=Q.b||a,pt={},f=Q.front;
   for(const k in a){const q=b[k]||a[k];pt[k]=[a[k][0]+(q[0]-a[k][0])*t,a[k][1]+(q[1]-a[k][1])*t];}
+  // Brazos y piernas giran sobre su articulación (arco), no en línea recta
+  [['sh','el',1,1],['el','ha',1,1],['sh','el2',-1,1],['el2','ha2',-1,1],['hp','kn',0,1],['kn','ft',0,-1],['hp','kn2',0,1],['kn2','ft2',0,-1]].forEach(c=>{
+   const C=c[1];if(!a[C])return;const P=a[c[0]]?c[0]:c[0].replace('2',''),sd=c[2],fr=Q.front&&P==='sh';
+   const par=q=>fr?[q[0]+sd*9.2,q[1]+2.4]:q,pa=par(a[P]),pb=par(b[P]||a[P]),pp=par(pt[P]),cb=b[C]||a[C];
+   const A=[a[C][0]-pa[0],a[C][1]-pa[1]],B=[cb[0]-pb[0],cb[1]-pb[1]],l0=Math.hypot(A[0],A[1]),l1=Math.hypot(B[0],B[1]);
+   if(l0<1||l1<1)return;
+   const a0=Math.atan2(A[1],A[0]);let d=Math.atan2(B[1],B[0])-a0;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;
+   if(Math.abs(d)>2.5){const want=Q.front?(sd||1):c[3];if(Math.cos(a0+d/2)*want<0)d+=d>0?-2*PI:2*PI;}
+   const l=l0+(l1-l0)*t,an=a0+d*t;pt[C]=[pp[0]+l*Math.cos(an),pp[1]+l*Math.sin(an)];});
   const D3={};['el','ha','el2','ha2'].forEach(k=>{if(!a[k])return;const q=b[k]||a[k],za=a[k][2],zb=q[2];if(za!=null||zb!=null)D3[k]=[za,zb];});
   const hw=Q.hw||(ex.eq==='kb'?2.4:ex.eq&&ex.eq.slice(0,3)==='bar'&&ex.eq.indexOf('@')<0?12.5:10),ew=Q.ew||11,kw=Q.kw||5,fw=Q.fw||5.4;
   const V=f?(p,z)=>new T.Vector3(p[0]-50,93-p[1],z||0):(p,x)=>new T.Vector3(x||0,93-p[1],p[0]-50);
@@ -827,7 +837,7 @@ const G3=(function(){
   const WX=10.6,WZ=7.4,UA=15,FA=13,tmp=new T.Vector3();
   const out=(p,fwd)=>{tmp.copy(p).sub(J.H);const ly=tmp.dot(y);let m=0;
    if(ly>3&&ly<J.L+2){const px=tmp.dot(x),pz=tmp.dot(z),r=(px/WX)*(px/WX)+(pz/WZ)*(pz/WZ);
-    if(r<1){if(Math.abs(px)/WX>.8&&!fwd){const nx=WX*Math.sqrt(Math.max(0,1-(pz/WZ)*(pz/WZ)))+.3;p.addScaledVector(x,(px<0?-nx:nx)-px);}
+    if(r<1){if(Math.abs(px)/WX>.93&&!fwd){const nx=WX*Math.sqrt(Math.max(0,1-(pz/WZ)*(pz/WZ)))+.3;p.addScaledVector(x,(px<0?-nx:nx)-px);}
      else{const nz=WZ*Math.sqrt(Math.max(0,1-(px/WX)*(px/WX)))+.3,sg=pz<-2.5?-1:1;m=sg*nz-pz;p.addScaledVector(z,m);}}}
    tmp.copy(p).sub(J.hd);const dh=tmp.length();if(dh<7.2){if(dh<.01)tmp.copy(z);p.addScaledVector(tmp.normalize(),7.2-dh);}
    return m;};
@@ -839,6 +849,8 @@ const G3=(function(){
     h.sub(e).setLength(FA).add(e);out(h);
     [.35,.7].forEach(k=>{const q=e.clone().lerp(h,k),m2=out(q.clone(),1);if(m2)h.addScaledVector(z,Math.max(-14,Math.min(14,m2/k)));});
     h.sub(e).setLength(FA).add(e);}
+   if(ex.eq==='db'||ex.eq==='dbh')for(let j=0;j<2;j++){const A=J.hp[j],B=J.kn[j],ab=B.clone().sub(A),k=Math.max(0,Math.min(1,h.clone().sub(A).dot(ab)/ab.lengthSq())),c=A.clone().addScaledVector(ab,k),dv=h.clone().sub(c),R=8.4;
+    if(dv.length()<R){if(dv.length()<.01)dv.copy(x).multiplyScalar(J.sd[i]);dv.addScaledVector(x,J.sd[i]*2);h.copy(c).add(dv.setLength(R));}}
   }
   return J;
  }
@@ -873,6 +885,7 @@ const G3=(function(){
   const mkbar=(len,pl)=>{const g=new T.Group(),r=new T.Mesh(new T.CylinderGeometry(.8,.8,len,12),M.s);r.rotation.z=PI/2;g.add(r);if(pl)[1,-1].forEach(s=>{plate(g,s*(len/2-3),6.4,2);plate(g,s*(len/2-5.4),6.4,2);});gear.add(g);return g;};
   if(ex.eq){const p=ex.eq.split('@'),type=p[0],at=p[1];
    if(type==='bar'){const g=mkbar(52,true);upd.push(J=>g.position.copy(at==='sh'?J.at(0,1.5,-6):at==='hp'?J.H.clone().addScaledVector(J.z,7).addScaledVector(J.y,1):mid(J)));}
+   if(type==='dbh')[0,1].forEach(i=>{const g=new T.Group(),r=new T.Mesh(new T.CylinderGeometry(.8,.8,8,10),M.s);r.rotation.z=PI/2;g.add(r);plate(g,4.2,3.2,2.6);plate(g,-4.2,3.2,2.6);gear.add(g);const ux=new T.Vector3(1,0,0),ax=new T.Vector3();upd.push(J=>{g.position.copy(J.ha[i]);ax.copy(J.ha[i]).sub(J.el[i]).cross(J.x);if(ax.lengthSq()>1e-6)g.quaternion.setFromUnitVectors(ux,ax.normalize());});});
    if(type==='db')[0,1].forEach(i=>{const g=new T.Group(),r=new T.Mesh(new T.CylinderGeometry(.8,.8,8,10),M.s);r.rotation.z=PI/2;g.add(r);plate(g,4.2,3.2,2.6);plate(g,-4.2,3.2,2.6);gear.add(g);upd.push(J=>g.position.copy(J.ha[i]));});
    if(type==='kb'){const g=new T.Group(),b=new T.Mesh(SG,M.k);b.scale.setScalar(5.2);b.position.y=-4.5;g.add(b);const h=new T.Mesh(new T.TorusGeometry(3.2,.85,10,24),M.k);h.position.y=.4;g.add(h);const o=new T.Mesh(new T.TorusGeometry(1.2,.6,8,16),M.o);o.position.set(0,-.4,0);o.rotation.x=PI/2;g.add(o);gear.add(g);upd.push(J=>g.position.copy(mid(J)).addScaledVector(J.z,1.5));}
    if(type==='cable'&&Q.cab){const g=mkbar(Q.cw||20,false),top=new T.Vector3(0,93-Q.cab[1],Q.cab[0]-50),c=tube(.45,.45,M.g,gear),pz=top.z+16;
