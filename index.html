@@ -55,6 +55,11 @@ small{font-size:13px}
 .tile.l{align-items:flex-start;text-align:left;padding:12px}
 .cta,.btn{border:0;border-radius:99px;min-height:54px;padding:12px 18px;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .cta{background:linear-gradient(90deg,#FF8A1F,#FFB627);color:#22130A}
+.btn.go{background:linear-gradient(90deg,#17A34A,#3DDC84);color:#04210F}
+.btn.stop{background:linear-gradient(90deg,#C81E2B,#F0484B);color:#fff}
+.kgrow{display:flex;gap:8px;align-items:center}
+.kgrow input{flex:1;text-align:center;font-size:22px;font-weight:800;min-height:48px}
+.kgrow .btn{min-height:48px;white-space:nowrap}
 .btn.pur{background:linear-gradient(90deg,#6A3DF0,#8F5BFF);color:#fff}
 .btn.gh{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:46px;font-size:15px}
 .btn.sm{min-height:40px;font-size:14px;padding:6px 14px;width:auto}
@@ -1029,10 +1034,12 @@ function renderEx(){
 
 /* ----- Cronómetro ----- */
 function startSession(){
- const {d}=ctx(),mk=(x,k,sets,met,rest)=>({id:x.ex.id,cat:k,sets,met,rest,rx:rx(x,k),laps:[],t:0,es:0});
+ const {d}=ctx(),mk=(x,k,sets,met,rest)=>({id:x.ex.id,cat:k,sets,met,rest,rx:rx(x,k),laps:[],kgs:[],sug:x.kg||0,t:0,es:0});
  const its=d.warm.map(x=>mk(x,'w',1,x.ex.met,0)).concat(d.strength.map(x=>mk(x,'f',x.sets,x.met,x.rest)),[mk(d.cardio,'c',1,d.cardio.met,0)],d.stretch.map(x=>mk(x,'s',1,2.3,0)));
  st.session={pid:st.cur,day:dayIdx,title:d.title,start:Date.now(),items:its,idx:0,mode:'prep',mark:Date.now(),paused:0};save();
 }
+const kgDef=(S,it)=>{if(it.draft!=null)return it.draft;const last=(st.people[S.pid].lastKg||{})[it.id]||[],n=it.kgs.length,v=last[n]!=null?last[n]:n&&it.kgs[n-1]!=null?it.kgs[n-1]:last.length?last[last.length-1]:it.sug;return v||'';};
+const usesKg=it=>it.cat==='f'&&!EX[it.id].bw;
 function sessAct(a){
  const S=st.session;if(!S)return;
  if(a==='pause'){if(S.paused){const dl=Date.now()-S.paused;S.start+=dl;S.mark+=dl;const c=S.items[S.idx];if(c&&c.es&&!c.t)c.es+=dl;S.paused=0;}else S.paused=Date.now();save();vEntreno();return;}
@@ -1040,14 +1047,15 @@ function sessAct(a){
  const now=Date.now(),it=S.items[S.idx];
  const next=()=>{if(it.es)it.t=now-it.es;S.idx++;S.mode='prep';S.mark=now;if(S.idx>=S.items.length)return endSession();save();vEntreno();};
  if(a==='go'){S.mode='work';S.mark=now;if(!it.es)it.es=now;save();vEntreno();}
- if(a==='lap'){it.laps.push(now-S.mark);if(it.laps.length>=it.sets)next();else{S.mode='prep';S.mark=now;save();vEntreno();}}
+ if(a==='lap'){const kv=parseFloat(kgDef(S,it));(it.kgs=it.kgs||[]).push(usesKg(it)&&kv>0?kv:null);it.draft=null;it.laps.push(now-S.mark);if(it.laps.length>=it.sets)next();else{S.mode='prep';S.mark=now;save();vEntreno();}}
  if(a==='skip')next();
  if(a==='end'){if(it&&it.es&&!it.t)it.t=now-it.es;endSession();}
  if(a==='drop'){st.session=null;menu=false;save();location.hash='rutina';}
 }
 function endSession(){
  const S=st.session,p=st.people[S.pid],w=calc(p).w,total=Date.now()-S.start,did=S.items.filter(x=>x.t>0);
- p.done.push({id:Date.now(),d:today(),t:S.title,m:Math.max(1,Math.round(total/60000)),ms:total,k:Math.round(did.reduce((s,x)=>s+x.met*w*x.t/3600000,0)),ex:did.map(x=>({n:EX[x.id].n,t:x.t,laps:x.laps}))});
+ p.done.push({id:Date.now(),d:today(),t:S.title,m:Math.max(1,Math.round(total/60000)),ms:total,k:Math.round(did.reduce((s,x)=>s+x.met*w*x.t/3600000,0)),ex:did.map(x=>({n:EX[x.id].n,t:x.t,laps:x.laps,kgs:x.kgs||[]}))});
+ p.lastKg=p.lastKg||{};did.forEach(x=>{if((x.kgs||[]).some(v=>v>0))p.lastKg[x.id]=x.kgs;});
  st.session=null;menu=false;ptab='entreno';save();location.hash='progreso';
 }
 function vEntreno(){
@@ -1062,7 +1070,8 @@ function vEntreno(){
  +'<div class="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="rgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C59BFF"/><stop offset="1" stop-color="#6A3DF0"/></linearGradient></defs><circle cx="120" cy="120" r="104" class="r0"/><circle id="rg" cx="120" cy="120" r="104" class="r1" stroke-dasharray="653.5" stroke-dashoffset="653.5" transform="rotate(-90 120 120)"/></svg>'
  +'<div class="rin"><span class="rl">'+B.n+'</span><b id="t_cur">00:00</b><span class="rs">'+state+'</span></div><button type="button" class="pp" data-act="pause" aria-label="'+(S.paused?'Reanudar':'Pausar')+'">'+ic(S.paused?'play':'pause',28)+'</button></div>'
  +'<p class="tot">Tiempo total <b id="t_tot">0:00</b></p>'
- +'<button type="button" class="cta" data-act="'+(work?'lap':'go')+'">'+btn+'</button>'
+ +(usesKg(it)?'<section class="card" style="padding:10px 12px"><label class="f" for="kg_in">Peso de la serie '+n+' (kg)</label><div class="kgrow"><button type="button" class="btn gh sm" data-kg="-2.5" aria-label="Quitar 2,5 kg">− 2,5</button><input id="kg_in" type="number" inputmode="decimal" step="0.5" min="0" value="'+esc(kgDef(S,it))+'" placeholder="0"><button type="button" class="btn gh sm" data-kg="2.5" aria-label="Sumar 2,5 kg">+ 2,5</button></div>'+(it.kgs.some(v=>v>0)?'<small class="mu">Series hechas: '+it.kgs.map(v=>v>0?nf(v,1)+' kg':'sin peso').join(' · ')+'</small>':'')+'</section>':'')
+ +'<button type="button" class="btn '+(work?'stop':'go')+'" data-act="'+(work?'lap':'go')+'">'+ic(work?'check':'play',20)+btn+'</button>'
  +(nx?'<h3>Siguiente ejercicio:</h3><button type="button" class="exc" data-ex="'+nx.id+'">'+th(EX[nx.id])+'<span class="t"><b>'+esc(EX[nx.id].n)+'</b><small>'+nx.rx+'</small></span></button>':'<h3>Este es el último ejercicio</h3>')
  +'<div class="segh"><span>Ejercicios del bloque</span><span>'+(bi+1)+' de '+blk.length+'</span></div><div class="segs">'+blk.map((x,i)=>'<i class="'+(i<bi?'dn':i===bi?'on':'')+'"></i>').join('')+'</div>'
  +'<button type="button" class="btn pur" data-act="skip">'+(nx?'Siguiente ejercicio':'Terminar entrenamiento')+ic('next',20)+'</button>';
@@ -1149,7 +1158,7 @@ function vProgreso(){
 }
 function sessDetail(x){
  exS=null;cancelAnimationFrame(raf);
- $('#ovin').innerHTML='<header class="bar"><button type="button" class="icb" data-ov="close" aria-label="Volver">'+ic('back')+'</button><h1>Tiempos</h1><span class="icb"></span></header><h2>'+esc(x.t)+'</h2><p class="mu">'+dshort(x.d)+' · tiempo total '+fmt(x.ms)+' · '+nf(x.k)+' kcal</p><section class="card"><div class="scroll"><table><thead><tr><th>Ejercicio</th><th class="n">Tiempo</th><th>Cada serie</th></tr></thead><tbody>'+x.ex.map(e=>'<tr><td>'+esc(e.n)+'</td><td class="n"><b>'+fmt(e.t)+'</b></td><td>'+(e.laps.length>1?e.laps.map(fmt).join(' · '):'—')+'</td></tr>').join('')+'</tbody></table></div></section><p class="mu" style="font-size:13.5px">El tiempo del ejercicio incluye los descansos entre series. El de cada serie cuenta solo el esfuerzo.</p>';
+ $('#ovin').innerHTML='<header class="bar"><button type="button" class="icb" data-ov="close" aria-label="Volver">'+ic('back')+'</button><h1>Tiempos</h1><span class="icb"></span></header><h2>'+esc(x.t)+'</h2><p class="mu">'+dshort(x.d)+' · tiempo total '+fmt(x.ms)+' · '+nf(x.k)+' kcal</p><section class="card"><div class="scroll"><table><thead><tr><th>Ejercicio</th><th class="n">Tiempo</th><th>Cada serie</th></tr></thead><tbody>'+x.ex.map(e=>'<tr><td>'+esc(e.n)+'</td><td class="n"><b>'+fmt(e.t)+'</b></td><td>'+(e.laps.length>1||(e.kgs||[]).some(v=>v>0)?e.laps.map((t,i)=>((e.kgs||[])[i]>0?nf(e.kgs[i],1)+' kg en ':'')+fmt(t)).join(' · '):'—')+'</td></tr>').join('')+'</tbody></table></div></section><p class="mu" style="font-size:13.5px">El tiempo del ejercicio incluye los descansos entre series. El de cada serie cuenta solo el esfuerzo, con el peso que anotaste.</p>';
  $('#ov').classList.add('open');$('#ov').scrollTop=0;
 }
 function showNotices(){
@@ -1247,6 +1256,7 @@ $('#ov').addEventListener('click',e=>{
 });
 $('#view').addEventListener('input',e=>{
  if(e.target.id==='fd_x'||e.target.id==='fd_c'){fq=$('#fd_x').value;fcat=$('#fd_c').value;drawFoods();return;}
+ if(e.target.id==='kg_in'){const S=st.session;if(S){S.items[S.idx].draft=e.target.value;save();}return;}
  if(e.target.id==='who'){st.cur=e.target.value;dayIdx=-1;rmSel=null;save();route();return;}
  const k=e.target.dataset.k;if(!k)return;const p=P();
  p[k]=k==='name'||k==='sex'||k==='goal'||k==='style'||k==='rest'?e.target.value:parseFloat(e.target.value);
@@ -1266,6 +1276,7 @@ $('#view').addEventListener('submit',e=>{
 $('#view').addEventListener('click',e=>{
  const p=P(),q=s=>e.target.closest(s);let el;
  if(el=q('[data-ex]')){openEx(el.dataset.ex,el.dataset.key);return;}
+ if(el=q('[data-kg]')){const S=st.session,i=$('#kg_in');if(S&&i){const v=Math.max(0,(parseFloat(i.value)||0)+parseFloat(el.dataset.kg));i.value=v;S.items[S.idx].draft=String(v);save();}return;}
  if(el=q('[data-goplan]')){ntab='plan';pday=-1;return;}
  if(el=q('[data-ntab]')){ntab=el.dataset.ntab;rerender();window.scrollTo(0,0);return;}
  if(el=q('[data-pday]')){pday=+el.dataset.pday;rerender();return;}
